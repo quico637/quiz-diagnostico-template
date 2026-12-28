@@ -3,10 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tu Marca — Diagnóstico gratuito</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
-<!-- Meta Pixel Code — reemplaza TU_PIXEL_ID_AQUI por el ID de tu píxel (idéntico en index.html, quiz.html y resultado.html) -->
+<title>Diagnóstico gratuito — Tu Marca</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+<!-- Meta Pixel — cambia TU_PIXEL_ID_AQUI por el ID de tu píxel (idéntico en index, quiz, resultado y gracias; dos veces por archivo) -->
 <script>
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  // En tu ordenador no se manda nada a Meta: los eventos salen en la consola.
+  window.__eventos = [];
+  window.fbq = function () { var a = [].slice.call(arguments); window.__eventos.push(a); console.log('[pixel simulado]', JSON.stringify(a)); };
+} else {
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -15,91 +20,64 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+}
 fbq('init', 'TU_PIXEL_ID_AQUI');
 fbq('track', 'PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=TU_PIXEL_ID_AQUI&ev=PageView&noscript=1"
 /></noscript>
-<!-- End Meta Pixel Code -->
+<!-- End Meta Pixel -->
 <style>
+/* ══ COLORES DE TU MARCA — cambia estas líneas (las mismas en las 4 páginas) ══ */
 :root {
-  --bg: #08060e;
-  --gold: #c9a86a;
-  --gold2: #e6cf9f;
-  --cream: #ede7da;
-  --slate: #8a82a6;
-  --slate2: #5e5680;
+  --accent:#2554D6;           /* color principal: botones, barra, selección */
+  --accent-dark:#1B41AC;      /* el mismo, un poco más oscuro */
+  --accent-rgb:37,84,214;     /* el mismo color principal, en R,G,B */
+  --bg:#F5F6F9;               /* fondo */
+  --card:#FFFFFF;             /* tarjetas */
+  --text:#171B24;             /* texto */
+  --muted:#565F6E;            /* texto secundario */
+  --line:rgba(23,27,36,0.11); /* bordes */
+  --error:#B3261E;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body {
-  background: var(--bg);
-  color: var(--cream);
-  font-family: 'Montserrat', sans-serif;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 40px 20px 80px;
-  overflow-x: hidden;
+  background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  padding:36px 20px 70px; -webkit-font-smoothing:antialiased;
 }
-body::before {
-  content:'';
-  position:fixed;
-  top:-200px; left:50%;
-  transform:translateX(-50%);
-  width:800px; height:800px;
-  border-radius:50%;
-  background: radial-gradient(ellipse, rgba(93,32,214,0.30) 0%, transparent 70%);
-  pointer-events:none;
-  filter:blur(80px);
-}
-.nav { width:100%; max-width:680px; display:flex; align-items:center; justify-content:space-between; margin-bottom:80px; }
-.nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
+.nav { width:100%; max-width:640px; margin-bottom:32px; display:flex; align-items:center; justify-content:space-between; }
+.nav-logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); }
 .nav-orb {
-  width:34px; height:34px; border-radius:50%;
-  background:radial-gradient(ellipse at 40% 35%,#3b1e7a 0%,#14092e 70%);
-  border:1px solid rgba(201,168,106,0.15); display:flex; align-items:center; justify-content:center;
-  font-family:'Cormorant Garamond',serif; font-weight:600; font-size:15px; color:var(--gold2);
+  width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;
 }
-.nav-name { font-family:'Cormorant Garamond',serif; font-weight:600; font-size:17px; letter-spacing:0.22em; color:var(--cream); text-transform:uppercase; }
-.nav-sub { font-size:6.5px; letter-spacing:0.3em; color:var(--slate); text-transform:uppercase; display:block; margin-top:1px; }
-.nav-links a { color:var(--slate); font-size:11px; text-decoration:none; letter-spacing:0.05em; }
-.nav-links a:hover { color:var(--cream); }
+.nav-name { font-weight:700; font-size:17px; line-height:1.2; display:block; }
+.nav-sub { font-size:11.5px; color:var(--muted); display:block; }
 
+.nav { max-width:680px; margin-bottom:80px; }
+.nav-links a, footer a { color:var(--muted); font-size:13px; }
 .hero { width:100%; max-width:680px; text-align:center; }
-.eyebrow {
-  display:inline-flex; align-items:center; gap:8px;
-  background: rgba(201,168,106,0.07); border: 1px solid rgba(201,168,106,0.15);
-  border-radius:100px; padding:5px 16px;
-  font-size:8.5px; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold);
-  margin-bottom:22px;
-}
-.hero-title { font-family:'Cormorant Garamond',serif; font-weight:600; font-size:clamp(32px,6vw,54px); line-height:1.1; margin-bottom:20px; }
-.hero-title em { font-style:italic; background:linear-gradient(135deg,var(--gold2),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-.hero-sub { font-size:13px; font-weight:300; color:var(--slate); line-height:1.8; max-width:460px; margin:0 auto 36px; }
-.btn-cta {
-  display:inline-block;
-  background: linear-gradient(135deg, #8a52ee 0%, #5d20d6 100%);
-  color:#f6f1ff;
-  border:1px solid rgba(180,140,255,0.35);
-  padding:17px 38px; border-radius:10px;
-  font-family:'Montserrat',sans-serif; font-weight:500; font-size:10px; letter-spacing:0.25em; text-transform:uppercase;
-  text-decoration:none;
-  box-shadow: 0 0 40px rgba(123,63,228,0.28), 0 6px 22px rgba(0,0,0,0.5);
-  transition: all .3s;
-}
-.btn-cta:hover { box-shadow: 0 0 66px rgba(123,63,228,0.45), 0 10px 30px rgba(0,0,0,0.55); transform:translateY(-2px); }
-.hero-note { font-size:9px; color:var(--slate2); letter-spacing:0.1em; margin-top:16px; }
-
-footer { margin-top:100px; text-align:center; }
-footer a { color:var(--slate2); font-size:9px; letter-spacing:0.1em; text-decoration:none; }
-footer a:hover { color:var(--slate); }
+.eyebrow { display:inline-block; background:rgba(var(--accent-rgb),0.08); color:var(--accent-dark); border-radius:100px; padding:6px 14px; font-size:12.5px; font-weight:500; margin-bottom:18px; }
+.hero-title { font-weight:700; font-size:clamp(30px,6vw,48px); line-height:1.12; letter-spacing:-0.02em; margin-bottom:16px; }
+.hero-title em { font-style:normal; color:var(--accent); }
+.hero-sub { font-size:16px; color:var(--muted); line-height:1.6; max-width:500px; margin:0 auto 28px; }
+.btn-cta { display:inline-block; background:var(--accent); color:#fff; padding:17px 34px; border-radius:11px; font-weight:600; font-size:16px; text-decoration:none; }
+.btn-cta:hover { background:var(--accent-dark); }
+.hero-note { font-size:13px; color:var(--muted); margin-top:14px; }
+footer { margin-top:80px; }
+@media (max-width:600px) { .nav { margin-bottom:44px; } }
 </style>
 </head>
 <body>
 <script>
-/* ══ CAPTURA DE ATRIBUCIÓN ══ — ver el comentario largo en quiz.html ══ */
+/* ══ CAPTURA DE ATRIBUCIÓN ══════════════════════════════════════
+   Guarda los parámetros de la URL (UTM, fbclid…) en cuanto la persona aterriza,
+   en CUALQUIER página, para no perder de qué anuncio viene al pasar de una a otra.
+   La clave 'diag_attrib' es la misma en las 4 páginas: si la renombras, en todas.
+   ═════════════════════════════════════════════════════════════ */
 (function () {
   var KEY = 'diag_attrib';
   var CAMPOS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
@@ -111,15 +89,12 @@ footer a:hover { color:var(--slate); }
     var traeAlgo = CAMPOS.some(function (c) { return p.get(c); });
     var previo = {};
     try { previo = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-
     if (traeAlgo || !previo.landing_url) {
       var rec = {
         landing_url: window.location.href,
         query_params: traeAlgo ? todos : (previo.query_params || {})
       };
-      CAMPOS.forEach(function (c) {
-        rec[c] = traeAlgo ? (p.get(c) || '') : (previo[c] || '');
-      });
+      CAMPOS.forEach(function (c) { rec[c] = traeAlgo ? (p.get(c) || '') : (previo[c] || ''); });
       localStorage.setItem(KEY, JSON.stringify(rec));
     }
   } catch (e) {}
@@ -127,6 +102,7 @@ footer a:hover { color:var(--slate); }
 </script>
 <div class="nav">
   <a href="/" class="nav-logo">
+    <!-- Logo: sustituye este cuadro con la inicial por tu <img> o SVG -->
     <div class="nav-orb">T</div>
     <div>
       <span class="nav-name">Tu Marca</span>
@@ -135,15 +111,13 @@ footer a:hover { color:var(--slate); }
   </a>
   <div class="nav-links"><a href="/privacidad">Privacidad</a></div>
 </div>
-
 <div class="hero">
   <div class="eyebrow">Diagnóstico gratuito · 1 minuto</div>
-  <h1 class="hero-title">Esta es tu <em>landing de ejemplo</em><br>— sustitúyela por la tuya</h1>
-  <p class="hero-sub">Esta página es solo un punto de entrada al quiz, pensada para que el repo funcione de punta a punta nada más desplegarlo. Normalmente aquí irá tu landing real (la que ya tengas en Webflow, GoHighLevel, Framer...) con un botón que apunte a /quiz.</p>
+  <h1 class="hero-title">Esta es tu <em>landing de ejemplo</em>: sustitúyela por la tuya</h1>
+  <p class="hero-sub">Los anuncios van directos a /quiz. Esta página solo está para quien entre por tu dominio: pon aquí tu web o una frase y el botón.</p>
   <a href="/quiz" class="btn-cta">Hacer el diagnóstico →</a>
-  <p class="hero-note">Gratuito · Sin compromiso · Resultado inmediato</p>
+  <p class="hero-note">Gratis y sin compromiso</p>
 </div>
-
 <footer><a href="/privacidad">Política de privacidad</a></footer>
 </body>
 </html>

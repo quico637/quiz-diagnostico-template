@@ -1,0 +1,4 @@
+# Nada de esto se publica en tu web
+*.md
+*.blueprint.json
+anteriores/

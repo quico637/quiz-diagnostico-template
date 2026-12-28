@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gracias por agendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+<!-- Meta Pixel — cambia TU_PIXEL_ID_AQUI por el ID de tu píxel (idéntico en index, quiz, resultado y gracias; dos veces por archivo) -->
+<script>
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  // En tu ordenador no se manda nada a Meta: los eventos salen en la consola.
+  window.__eventos = [];
+  window.fbq = function () { var a = [].slice.call(arguments); window.__eventos.push(a); console.log('[pixel simulado]', JSON.stringify(a)); };
+} else {
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+}
+fbq('init', 'TU_PIXEL_ID_AQUI');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=TU_PIXEL_ID_AQUI&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel -->
+<style>
+/* ══ COLORES DE TU MARCA — cambia estas líneas (las mismas en las 4 páginas) ══ */
+:root {
+  --accent:#2554D6;           /* color principal: botones, barra, selección */
+  --accent-dark:#1B41AC;      /* el mismo, un poco más oscuro */
+  --accent-rgb:37,84,214;     /* el mismo color principal, en R,G,B */
+  --bg:#F5F6F9;               /* fondo */
+  --card:#FFFFFF;             /* tarjetas */
+  --text:#171B24;             /* texto */
+  --muted:#565F6E;            /* texto secundario */
+  --line:rgba(23,27,36,0.11); /* bordes */
+  --error:#B3261E;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  padding:36px 20px 70px; -webkit-font-smoothing:antialiased;
+}
+h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
+.nav { width:100%; max-width:640px; margin-bottom:32px; display:flex; align-items:center; justify-content:space-between; }
+.nav-logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); }
+.nav-orb {
+  width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;
+}
+.nav-name { font-weight:700; font-size:17px; line-height:1.2; display:block; }
+.nav-sub { font-size:11.5px; color:var(--muted); display:block; }
+
+body { padding:0 0 60px; }
+.banner { width:100%; background:var(--error); color:#fff; text-align:center; padding:13px 16px; font-size:15px; font-weight:600; line-height:1.4; }
+.wrap { width:100%; max-width:680px; padding:38px 20px 0; text-align:center; }
+h1 { font-weight:700; font-size:clamp(25px,5vw,34px); line-height:1.2; letter-spacing:-0.015em; margin-bottom:12px; }
+.lead { font-size:16px; line-height:1.6; color:var(--muted); max-width:520px; margin:0 auto; }
+.lead strong { color:var(--text); }
+.cita { display:none; margin:20px auto 0; padding:13px 18px; border:1px solid var(--line); background:var(--card); border-radius:12px; font-size:15.5px; font-weight:600; width:fit-content; }
+.vsl { display:none; margin-top:34px; }
+.vsl h2 { font-weight:700; font-size:20px; margin-bottom:14px; }
+.vsl-frame { position:relative; padding-top:56.25%; border-radius:14px; overflow:hidden; background:#000; }
+.vsl-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+@media (max-width:600px) { .wrap { padding:26px 16px 0; } .banner { font-size:14px; } .lead { font-size:15px; } .vsl { margin-top:26px; } }
+</style>
+</head>
+<body>
+<script>
+/* ══ CAPTURA DE ATRIBUCIÓN ══════════════════════════════════════
+   Guarda los parámetros de la URL (UTM, fbclid…) en cuanto la persona aterriza,
+   en CUALQUIER página, para no perder de qué anuncio viene al pasar de una a otra.
+   La clave 'diag_attrib' es la misma en las 4 páginas: si la renombras, en todas.
+   ═════════════════════════════════════════════════════════════ */
+(function () {
+  var KEY = 'diag_attrib';
+  var CAMPOS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
+                'fbclid','gclid','ttclid','msclkid','ref'];
+  try {
+    var p = new URLSearchParams(window.location.search);
+    var todos = {};
+    p.forEach(function (v, k) { todos[k] = v; });
+    var traeAlgo = CAMPOS.some(function (c) { return p.get(c); });
+    var previo = {};
+    try { previo = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    if (traeAlgo || !previo.landing_url) {
+      var rec = {
+        landing_url: window.location.href,
+        query_params: traeAlgo ? todos : (previo.query_params || {})
+      };
+      CAMPOS.forEach(function (c) { rec[c] = traeAlgo ? (p.get(c) || '') : (previo[c] || ''); });
+      localStorage.setItem(KEY, JSON.stringify(rec));
+    }
+  } catch (e) {}
+})();
+</script>
+<!-- Cal.com ya manda su propio email de "reserva confirmada", así que aquí se pide otra cosa:
+     que conteste a tu WhatsApp. Para que funcione, tienes que escribirle tú (o tu automatización). -->
+<div class="banner">Importante: responde a mi WhatsApp para asegurar tu llamada</div>
+<div class="wrap">
+  <h1 id="titulo">Gracias por agendar, pero falta un paso</h1>
+  <p class="lead">Te voy a escribir por WhatsApp para confirmar la llamada. <strong>Contéstame y tu hueco queda asegurado.</strong> Si no puedes ese día, dímelo por ahí y lo movemos.</p>
+  <div class="cita" id="cita"></div>
+  <div class="vsl" id="vsl">
+    <h2>Ahora mira este vídeo</h2>
+    <div class="vsl-frame" id="vsl-frame"></div>
+  </div>
+</div>
+<script>
+/* ══ CONFIGURACIÓN — cambia esto antes de lanzar ══ */
+/* Tu vídeo de ventas. Vale el enlace normal de YouTube, Loom o Vimeo. Vacío = no sale el bloque. */
+const VSL_EMBED_URL = '';
+/* ═════════════════════════════════════════════════ */
+
+function aInsercion(url) {
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0&playsinline=1';
+  const loom = url.match(/loom\.com\/(?:share|embed)\/(\w+)/);
+  if (loom) return 'https://www.loom.com/embed/' + loom[1] + '?autoplay=1';
+  const vimeo = url.match(/^https?:\/\/(?:www\.)?vimeo\.com\/(\d+)/);
+  if (vimeo) return 'https://player.vimeo.com/video/' + vimeo[1] + '?autoplay=1';
+  return url;
+}
+
+try {
+  const d = JSON.parse(localStorage.getItem('diag_result') || '{}');
+  const nombre = String(d.name || '').trim().split(/\s+/)[0];
+  if (nombre) document.getElementById('titulo').textContent = 'Gracias por agendar, ' + nombre + ', pero falta un paso';
+  const inicio = new Date(JSON.parse(localStorage.getItem('diag_cita') || '{}').inicio);
+  if (inicio > new Date()) {
+    const el = document.getElementById('cita');
+    el.textContent = 'Tu llamada: ' + inicio.toLocaleString('es-ES', { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
+    el.style.display = 'block';
+  }
+} catch (e) {}
+
+if (typeof fbq !== 'undefined') fbq('trackCustom', 'VeGracias', {});
+if (VSL_EMBED_URL) {
+  const f = document.createElement('iframe');
+  f.src = aInsercion(VSL_EMBED_URL);
+  f.title = 'Vídeo';
+  f.allow = 'autoplay; fullscreen; picture-in-picture';
+  f.allowFullscreen = true;
+  document.getElementById('vsl-frame').appendChild(f);
+  document.getElementById('vsl').style.display = 'block';
+  if (typeof fbq !== 'undefined') fbq('trackCustom', 'VeVSL', {});
+}
+</script>
+</body>
+</html>

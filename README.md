@@ -1,160 +1,110 @@
-# Plantilla: funnel de diagnóstico (quiz → resultado) para Vercel
+# Plantilla del quiz · IA Founders Accelerator, Fase 2
 
-Plantilla de un funnel tipo "diagnóstico gratuito": quiz de varias preguntas →
-página de resultado con score, coste estimado y CTA a calendario/formulario →
-página de privacidad. HTML/CSS/JS estático, sin build, pensado para forkear y
-desplegar en Vercel en un click.
+El embudo al que mandas tus anuncios: **quiz → formulario corto → agenda → gracias**. Está pensado para una sola cosa: que la gente agende la llamada.
 
-Incluye tracking de Meta Ads (Píxel + preparado para API de Conversiones vía
-webhook), captura de UTM/fbclid, y envío de leads a tu CRM por webhook.
+Son páginas HTML sueltas, sin programas que instalar. Se publican en Vercel en un par de clics.
 
-## Estructura
+| Página | Para qué sirve |
+|---|---|
+| `quiz.html` → `/quiz` | 5 preguntas de un toque y un formulario con nombre, email y WhatsApp |
+| `resultado.html` → `/resultado` | Solo agendar: su cifra, tu foto y tu calendario de Cal.com con sus datos ya puestos |
+| `gracias.html` → `/gracias` | Le pide que conteste a tu WhatsApp y le enseña tu vídeo |
+| `privacidad.html` → `/privacidad` | Política de privacidad (texto de ejemplo) |
+| `index.html` → `/` | Portada de relleno. Los anuncios van directos a `/quiz` |
+
+> **¿Ya tenías montado el quiz anterior?** No empieces de cero: usa [`prompt-migrar-quiz-antiguo.md`](prompt-migrar-quiz-antiguo.md).
+
+## Publicarlo
+
+1. Pulsa **Use this template → Create a new repository**. Ponlo en privado.
+2. En Vercel: **Add New → Project**, elige tu repositorio y pulsa **Deploy**. No hay que configurar nada.
+3. Ya tienes `/quiz`, `/resultado` y `/gracias` funcionando con datos de ejemplo.
+4. Personalízalo con la lista de abajo. Cada cambio que subas a `main` se publica solo.
+
+Para adaptar las preguntas a tu nicho, usa [`prompt-adaptar-quiz.md`](prompt-adaptar-quiz.md).
+
+## Lo que tienes que cambiar
+
+### 1. Tu marca
+- **Nombre y logo:** `Tu Marca`, `Tu categoría de negocio` y la `T` del cuadro, en las cuatro páginas.
+- **Colores:** las líneas de `:root`, al principio de cada página. Con cambiar `--accent`, `--accent-dark` y `--accent-rgb` suele bastar. Pon los mismos en las cuatro.
+
+### 2. El píxel de Meta
+Cambia `TU_PIXEL_ID_AQUI` por tu Dataset ID en `index`, `quiz`, `resultado` y `gracias`. Sale dos veces en cada archivo: en el `script` y en el `noscript`.
+
+### 3. El quiz (`quiz.html`, arriba del último script)
+- `WEBHOOK_URL`: la dirección del webhook de tu escenario **QUIZ AUTOMATION** de Make.
+- `MINUTOS_POR_TAREA` y `TARIFA_HORA`: con esto se calcula la cifra anual. Usa valores prudentes, porque en la llamada te van a preguntar de dónde salen.
+- `CONTENIDO_URL` (opcional): tu canal o tu newsletter, para quien no llega a tu mínimo de facturación.
+- **Las 5 preguntas.** La primera respuesta de «facturación» es tu **mínimo**: quien la elige ve una despedida y no llega al formulario. Viene en 300.000 € como ejemplo. Pon el tuyo según tu oferta de la Fase 1.
+- «Excel, papel o nada» descarta a la persona. Si en tu nicho esa gente sí es buen cliente, quita `disqualify:true`, cambia `flag:'red'` por `flag:null` y súbele el `score`.
+
+### 4. La agenda (`resultado.html`, arriba del script)
+- `CALENDAR_EMBED_URL`: el enlace de tu evento de Cal.com, por ejemplo `https://cal.com/tu-usuario/diagnostico`.
+- `PERSONA`: tu nombre, cargo, foto y la duración real de la llamada. **Pon tu foto:** la gente agenda con una persona, no con un logo.
+- `WEBHOOK_URL_NOENCAJE` (opcional): otro webhook, para quien no encaja y aun así te cuenta su caso.
+
+### 5. La página de gracias (`gracias.html`)
+- `VSL_EMBED_URL`: el enlace normal de tu vídeo en YouTube, Loom o Vimeo. Si lo dejas vacío, el bloque no sale.
+
+### 6. La privacidad
+Cambia los datos de ejemplo de `privacidad.html` por los tuyos y pide que te la revise alguien que sepa. Es un texto genérico, no asesoría legal.
+
+## Lo que tienes que configurar fuera
+
+**En Cal.com**
+- La duración del evento es la misma que pone en tu página.
+- Horario en tu zona horaria, antelación mínima de 1 hora y reservas hasta 14 días vista. Con más margen, la gente se olvida y no aparece.
+- Deja obligatorios solo nombre y email. Cada pregunta extra te quita reservas, y esos datos ya los tienes del quiz.
+- No actives «requiere confirmación»: el escenario de Make espera reservas ya hechas.
+- En el evento, pon la redirección tras reservar a `https://tu-dominio.com/gracias`. Sirve para quien reserve desde la página de Cal.com.
+- Crea el webhook de «reserva creada» hacia tu escenario **CAL AUTOMATION**.
+
+**En Make**
+1. Importa `QUIZ AUTOMATIION.blueprint.json` y `CAL AUTOMATION.blueprint.json`.
+2. Conecta tu Airtable y elige tu base y tus tablas en cada módulo.
+3. En «Set multiple variables», rellena `DATASET_ID`, `ACCESS_TOKEN` y `tu_web_url` con los tuyos.
+4. **Escribe los dos correos, que vienen vacíos.** El formulario promete un informe por email: si no lo mandas, empiezas la relación incumpliendo. Aquí tienes uno para quien encaja:
 
 ```
-index.html       → landing de ejemplo, con CTA a /quiz (sustitúyela por la tuya)
-quiz.html        → el cuestionario, en /quiz
-resultado.html   → la página de resultado, en /resultado
-privacidad.html  → política de privacidad, en /privacidad
-vercel.json      → cleanUrls activado, para que /quiz sirva quiz.html sin ".html"
+Asunto: {{1.name}}, aquí tienes tu informe
+
+Hola, {{1.name}}:
+
+Esto es lo que sale con tus respuestas:
+
+- Volumen al mes: {{1.volumen}}
+- Cómo os llega: {{1.canal}}
+- Con qué lo gestionáis: {{1.sistema}}
+- Horas al año que se os van: {{1.horas_anuales}}
+- Lo que os cuesta: unos {{1.coste_anual}} € al año
+
+Es una estimación prudente. En la llamada la ajustamos a tu caso y te enseño qué parte se puede quitar.
+
+Si todavía no has elegido hora, puedes hacerlo aquí: [enlace a tu Cal.com]
 ```
 
-No hay build ni dependencias de servidor: son 4 archivos HTML autocontenidos
-(CSS y JS inline, salvo Google Fonts y la librería de teléfono `intl-tel-input`
-vía CDN).
+Para que Make te ofrezca esos campos, pulsa «Redetermine data structure» en el webhook y rellena tu quiz una vez.
 
-## Deploy en 0
+**Tu WhatsApp**
+La página de gracias dice que vas a escribir para confirmar. Escribe a cada reserva el mismo día, a mano o con una automatización.
 
-1. Haz **Fork** de este repositorio.
-2. En Vercel: **Add New → Project** → importa tu fork. Vercel detecta que es
-   un proyecto estático sin framework; no hace falta configurar nada más.
-3. Deploy. Ya tienes `tu-proyecto.vercel.app`, `/quiz`, `/resultado` y
-   `/privacidad` funcionando de punta a punta — con datos de ejemplo.
-4. Ahora sí, personaliza (ver checklist abajo) y vuelve a desplegar (push a
-   `main` = deploy automático).
+## Nunca subas claves al repositorio
 
-### Usarlo con Claude Code
+El token de Meta va **solo dentro de Make**. Si exportas tu escenario y lo subes a GitHub, el token va dentro del archivo. Si alguna vez se te cuela, borrarlo no basta: anúlalo en Meta y crea otro.
 
-Puedes pegarle este repo a Claude Code y pedirle que lo adapte por ti:
-dile el nombre de tu marca, tu Pixel ID, tu webhook, y qué preguntas quieres
-en el quiz (con qué opciones y qué debería costar cada una), y que aplique
-los cambios siguiendo el checklist de este README.
+## Antes de encender los anuncios
 
-## Checklist de personalización
+- [ ] Has rellenado el quiz entero desde el móvil, abriéndolo dentro de Instagram, en menos de 2 minutos.
+- [ ] El lead de prueba ha entrado en Airtable y te ha llegado el correo.
+- [ ] Has reservado una llamada de prueba, has acabado en `/gracias` y la fecha aparece en Airtable. Luego la has cancelado.
+- [ ] Con la respuesta de facturación más baja sales sin ver el formulario.
+- [ ] En el Administrador de eventos de Meta ves los eventos de [`eventos-por-pantalla.md`](eventos-por-pantalla.md).
 
-### 1. Marca
-- `quiz.html`, `resultado.html`, `index.html`: el bloque `<div class="nav-orb">T</div>`
-  y los textos `Tu Marca` / `Tu categoría de negocio` en el `<nav>`. Sustituye
-  la "T" por tu logo (`<img>` o SVG) y los textos por tu nombre real.
-- `privacidad.html`: mismo cambio en el `<nav>` y en el `<footer>`, más los
-  enlaces del menú (`Planes`, `Testimonios`, `Contacto`, el link de
-  `cal.com/tu-usuario/tu-evento`).
-- Colores: cada archivo define su paleta en `:root` dentro de `<style>`
-  (`--gold`, `--lila`, `--cream`...). Es un tema oscuro dorado/lila de
-  ejemplo — cámbialo por los colores de tu marca.
-- Favicon: no hay ninguno puesto (se quitó el de la plantilla original).
-  Añade `<link rel="icon" ...>` en el `<head>` de cada página si quieres uno.
+## Cómo funciona por dentro
 
-### 2. Meta Pixel (Facebook/Instagram Ads)
-Busca `TU_PIXEL_ID_AQUI` en `index.html`, `quiz.html` y `resultado.html`
-(dos apariciones por archivo: el script y el `<noscript>`) y sustitúyelo por
-tu Pixel ID real. Es el mismo ID en las tres páginas.
-
-Eventos que ya dispara el front:
-- `PageView` en las tres páginas.
-- `InitiateCheckout` en `quiz.html`, al responder la primera pregunta.
-- `trackCustom('VeCalendario', ...)` en `resultado.html`, cuando se muestra
-  el calendario (rama "encaja").
-
-**`CompleteRegistration` / `Schedule` NO se disparan desde el navegador.**
-Estos eventos de conversión real están pensados para dispararse desde tu
-backend (n8n, GoHighLevel, Zapier...) vía la API de Conversiones de Meta
-(CAPI), usando los campos `fbp`, `fbc` y `fbclid` que ya van en el payload
-del webhook. Si los disparas también desde el front, cuentas la conversión
-dos veces.
-
-### 3. Webhooks (envío de leads a tu CRM)
-- `quiz.html` → constante `WEBHOOK_URL`: recibe el lead que completa el quiz
-  (encaje alto, medio o bajo).
-- `resultado.html` → constante `WEBHOOK_URL_NOENCAJE`: recibe el lead que,
-  pese a no encajar, rellena el formulario de "¿aun así quieres que lo
-  miremos?". Es un webhook distinto a propósito, para poder mandarlo a otra
-  columna/pipeline en tu CRM.
-
-Ambos aceptan un `POST` con JSON. Revisa el objeto `payload` en cada archivo
-para ver los campos exactos que se envían (nombre, email, teléfono, score,
-coste estimado, respuestas, UTMs, `fbp`/`fbc`/`fbclid`, tags...).
-
-Si dejas alguna de las dos constantes vacía (`''`), el quiz/resultado
-funciona igual, simplemente no envía nada a ningún sitio.
-
-### 4. Preguntas del quiz
-Todo está en `quiz.html`, dentro del `<script>` final, dos bloques:
-
-- `questions`: array de preguntas. Cada opción lleva `score` (0-100, cuánto
-  encaja esa respuesta con tu cliente ideal), `flag` (`null` / `'orange'`
-  aviso / `'red'` mal encaje), y opcionalmente `disqualify: true` para
-  descartar del todo. Las preguntas `frecuencia`, `minutos` y `quien` además
-  alimentan el cálculo del coste anual (`vecesSemana`, `minutos`, `perfil`).
-- `PESOS`: cuánto pesa cada pregunta en el score final ponderado.
-
-Puedes añadir, quitar o reordenar preguntas libremente; solo asegúrate de
-que las que usa el cálculo del coste (ver punto 5) sigan existiendo con esos
-mismos `id`, o ajusta `startAnalysis()` si las cambias de sitio.
-
-Las categorías del desglose que se ve en `/resultado` (las barras de
-"Frecuencia y volumen", "Tiempo por tarea"...) se generan en el objeto
-`cats` dentro de `startAnalysis()`, en `quiz.html`. Los nombres que pongas
-ahí son los que se muestran tal cual en el resultado.
-
-### 5. Cálculo del coste anual
-En `quiz.html`:
-- `TARIFAS`: €/hora por perfil (quién hace hoy la tarea).
-- `SEMANAS_ANIO`: semanas trabajadas al año, para pasar de horas/semana a
-  horas/año.
-
-La fórmula (en `startAnalysis()`) es: `horasAnio = vecesSemana × minutos/60 × SEMANAS_ANIO`,
-y `costeAnual = horasAnio × tarifaHora`. Es intencionadamente simple; si
-necesitas algo más elaborado (coste de contratación, rotación, distintos
-perfiles a la vez...), es el sitio donde ampliarlo.
-
-### 6. Textos del resultado
-En `resultado.html`, al final del `<script>`:
-- `getVerdict(score, disqualifier)`: título y subtítulo bajo el círculo de
-  porcentaje.
-- `generateAnalysis(...)`: el párrafo de "Lectura de tu caso".
-- `generateImprovementSteps(...)`: los pasos sugeridos cuando el lead no
-  encaja o queda en zona gris.
-
-Todo son plantillas de texto (template literals) con datos inventados de
-ejemplo — reescríbelos con la voz y el contexto de tu propio negocio.
-
-### 7. Calendario y vídeo (VSL) en el resultado
-En `resultado.html`:
-- `CALENDAR_EMBED_URL`: URL de embed de tu calendario (Calendly,
-  GoHighLevel, Cal.com...). Vacío = se muestra una caja con instrucciones en
-  su lugar, así el flujo no se rompe si aún no lo tienes.
-- `VSL_EMBED_URL`: URL de embed de tu vídeo (Loom, YouTube, Vimeo...). Vacío
-  = simplemente no se muestra ningún vídeo.
-
-### 8. Página de privacidad
-`privacidad.html` tiene datos de ejemplo: `Tu Empresa, S.L.`, `Tu ciudad, Tu
-país`, `hola@tudominio.com`, fecha de última actualización, y los enlaces
-del menú/footer. Sustitúyelos por los reales — y revisa el contenido legal
-con quien corresponda antes de publicarlo; el texto es una plantilla
-genérica, no asesoría legal.
-
-### 9. Landing (`index.html`)
-Es un placeholder minimalista con un único CTA a `/quiz`, para que el fork
-funcione de punta a punta nada más desplegarlo. En un proyecto real esta
-página normalmente se sustituye por tu landing de verdad (la que ya tengas
-en Webflow, GoHighLevel, Framer, o esta misma reescrita).
-
-## Cómo viajan los datos entre páginas
-
-El quiz guarda las respuestas y el resultado calculado en
-`localStorage.diag_result`, y `resultado.html` los lee de ahí (si no hay
-nada, redirige de vuelta a `/quiz`). Los parámetros de atribución (UTMs,
-`fbclid`...) se guardan aparte en `localStorage.diag_attrib` desde que la
-persona aterriza en cualquiera de las tres páginas, para no perderlos si
-navega entre ellas. Si renombras esas claves, hazlo a la vez en los tres
-archivos que las usan (`index.html`, `quiz.html`, `resultado.html`).
+- La nota va de 0 a 100. **A partir de 40 encaja** y ve la agenda. Es el mismo 40 del filtro de Make: si lo cambias en `CORTE_ENCAJA`, cámbialo también allí.
+- `localStorage.diag_result` lleva los datos del quiz a la agenda. `diag_attrib` guarda de qué anuncio viene la persona. `diag_cita` lleva la fecha reservada a la página de gracias.
+- `CompleteRegistration`, `Lead` y `Schedule` los manda Make por la API de Conversiones. No los pongas también en las páginas: contarían doble.
+- Si el calendario no carga, sale un botón que lo abre en Cal.com con los datos ya puestos.
+- Si abres las páginas en tu ordenador (`localhost`), no se manda nada a Meta: los eventos y los datos salen en la consola.
