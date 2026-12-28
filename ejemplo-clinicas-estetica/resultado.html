@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda tu llamada</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+<!-- Meta Pixel — cambia TU_PIXEL_ID_AQUI por el ID de tu píxel (idéntico en index, quiz, resultado y gracias; dos veces por archivo) -->
+<script>
+if (true) { // EJEMPLO: el píxel está simulado siempre
+  // En tu ordenador no se manda nada a Meta: los eventos salen en la consola.
+  window.__eventos = [];
+  window.fbq = function () { var a = [].slice.call(arguments); window.__eventos.push(a); console.log('[pixel simulado]', JSON.stringify(a)); };
+} else {
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+}
+fbq('init', 'TU_PIXEL_ID_AQUI');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=TU_PIXEL_ID_AQUI&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel -->
+<style>
+/* ══ COLORES DE TU MARCA — cambia estas líneas (las mismas en las 4 páginas) ══ */
+:root {
+  --accent:#0F6B66;           /* color principal: botones, barra, selección */
+  --accent-dark:#0A4F4B;      /* el mismo, un poco más oscuro */
+  --accent-rgb:15,107,102;     /* el mismo color principal, en R,G,B */
+  --bg:#F7F5F1;               /* fondo */
+  --card:#FFFFFF;             /* tarjetas */
+  --text:#25231F;             /* texto */
+  --muted:#676158;            /* texto secundario */
+  --line:rgba(15,107,102,0.15); /* bordes */
+  --error:#7A2E3A;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  padding:36px 20px 70px; -webkit-font-smoothing:antialiased;
+}
+body::before { content:''; position:fixed; top:-220px; left:50%; transform:translateX(-50%); width:760px; height:640px; background:radial-gradient(ellipse,rgba(var(--accent-rgb),0.13) 0%,transparent 70%); pointer-events:none; z-index:-1; }
+h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
+.nav { width:100%; max-width:640px; margin-bottom:32px; display:flex; align-items:center; justify-content:space-between; }
+.nav-logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); }
+.nav-orb {
+  width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;
+}
+.nav-name { font-weight:700; font-size:17px; line-height:1.2; display:block; }
+.nav-sub { font-size:11.5px; color:var(--muted); display:block; }
+
+/* Esta página hace UNA cosa: que agenden. No añadas informe, vídeo ni precios. */
+.wrap { width:100%; max-width:720px; }
+.nav { max-width:720px; margin-bottom:22px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px 26px; box-shadow:0 18px 50px rgba(23,27,36,0.06); }
+.eyebrow { display:inline-block; background:rgba(var(--accent-rgb),0.08); color:var(--accent-dark); border-radius:100px; padding:6px 14px; font-size:12px; font-weight:500; margin-bottom:12px; }
+h1 { font-weight:700; font-size:clamp(23px,4.5vw,31px); line-height:1.2; letter-spacing:-0.015em; margin-bottom:8px; }
+.cifra { font-size:14.5px; line-height:1.55; color:var(--muted); margin-bottom:18px; }
+.cifra strong { color:var(--text); font-weight:600; }
+.profile { display:flex; gap:14px; align-items:center; padding:14px; margin-bottom:18px; border:1px solid var(--line); border-radius:13px; }
+.avatar { width:92px; height:92px; border-radius:50%; flex-shrink:0; object-fit:cover; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Manrope',sans-serif; font-weight:700; font-size:30px; }
+.profile-name { font-family:'Manrope',sans-serif; font-weight:700; font-size:16px; }
+.profile-role { font-size:13px; color:var(--muted); }
+.profile-text { font-size:13.5px; line-height:1.5; margin-top:6px; }
+.chips { display:flex; gap:7px; margin-top:8px; flex-wrap:wrap; }
+.chip { font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:100px; padding:3px 10px; }
+#agenda { width:100%; min-height:380px; }
+#agenda iframe.otro { width:100%; height:720px; border:0; border-radius:12px; }
+.aviso { border:1px dashed rgba(var(--accent-rgb),0.45); border-radius:12px; padding:22px; font-size:14px; line-height:1.6; color:var(--muted); text-align:center; }
+.note { font-size:13px; color:var(--muted); text-align:center; margin-top:14px; line-height:1.5; }
+.no-text { font-size:15px; color:var(--muted); line-height:1.6; margin-bottom:18px; }
+.form-label { display:block; font-size:14px; font-weight:500; margin-bottom:7px; }
+.form-textarea { width:100%; min-height:96px; resize:vertical; background:var(--card); border:1px solid rgba(23,27,36,0.2); border-radius:11px; padding:13px 15px; font-family:inherit; font-size:16px; color:var(--text); outline:none; }
+.form-textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(var(--accent-rgb),0.14); }
+.btn { display:block; width:100%; margin-top:14px; background:var(--accent); color:#fff; border:none; border-radius:11px; padding:16px; font-family:inherit; font-weight:600; font-size:16px; cursor:pointer; text-align:center; text-decoration:none; }
+.btn:hover { background:var(--accent-dark); }
+.btn[disabled] { opacity:.65; cursor:wait; }
+@media (max-width:600px) {
+  body { padding:14px 12px 40px; }
+  .nav { margin-bottom:12px; }
+  .nav-orb { width:28px; height:28px; font-size:14px; }
+  .nav-name { font-size:15px; }
+  .nav-sub { display:none; }
+  .card { padding:18px 14px; }
+  .eyebrow { margin-bottom:9px; padding:5px 12px; }
+  .cifra { font-size:13.5px; margin-bottom:13px; }
+  .profile { padding:11px; gap:11px; margin-bottom:12px; }
+  .avatar { width:78px; height:78px; font-size:26px; }
+  .profile-text { font-size:13px; margin-top:4px; }
+}
+</style>
+</head>
+<body>
+<script>
+/* ══ CAPTURA DE ATRIBUCIÓN ══════════════════════════════════════
+   Guarda los parámetros de la URL (UTM, fbclid…) en cuanto la persona aterriza,
+   en CUALQUIER página, para no perder de qué anuncio viene al pasar de una a otra.
+   La clave 'diag_attrib' es la misma en las 4 páginas: si la renombras, en todas.
+   ═════════════════════════════════════════════════════════════ */
+(function () {
+  var KEY = 'diag_attrib';
+  var CAMPOS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
+                'fbclid','gclid','ttclid','msclkid','ref'];
+  try {
+    var p = new URLSearchParams(window.location.search);
+    var todos = {};
+    p.forEach(function (v, k) { todos[k] = v; });
+    var traeAlgo = CAMPOS.some(function (c) { return p.get(c); });
+    var previo = {};
+    try { previo = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    if (traeAlgo || !previo.landing_url) {
+      var rec = {
+        landing_url: window.location.href,
+        query_params: traeAlgo ? todos : (previo.query_params || {})
+      };
+      CAMPOS.forEach(function (c) { rec[c] = traeAlgo ? (p.get(c) || '') : (previo[c] || ''); });
+      localStorage.setItem(KEY, JSON.stringify(rec));
+    }
+  } catch (e) {}
+})();
+</script>
+<div class="nav">
+  <a href="/" class="nav-logo">
+    <!-- Logo: sustituye este cuadro con la inicial por tu <img> o SVG -->
+    <div class="nav-orb">A</div>
+    <div>
+      <span class="nav-name">Agenda Llena</span>
+      <span class="nav-sub">IA para clínicas de estética</span>
+    </div>
+  </a>
+</div>
+<div class="wrap"><div class="card" id="content"></div></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   1. CONFIGURACIÓN — cambia esto antes de lanzar
+   ══════════════════════════════════════════════════════════════ */
+/* Tu evento de Cal.com. Vale el enlace entero (https://cal.com/tu-usuario/tu-evento)
+   o solo tu-usuario/tu-evento. Si usas otro calendario (Calendly, GoHighLevel…), pega
+   su URL de inserción y pon en ese calendario la redirección a /gracias al reservar. */
+const CALENDAR_EMBED_URL = '';
+
+/* Webhook para quien NO encaja y aun así te cuenta su caso. Es distinto al del quiz
+   a propósito, para que caiga en otra columna. Vacío = no se envía nada. */
+const WEBHOOK_URL_NOENCAJE = '';
+
+const PERSONA = {
+  nombre:   'Tu Nombre',
+  cargo:    'IA para clínicas · Agenda Llena',
+  foto:     '',               // Opcional, pero ayuda mucho: tu foto, cuadrada y mirando a cámara. Súbela a esta carpeta y pon '/foto.jpg'. Vacío = tus iniciales
+  frase:    'Te explico tu resultado y cómo quedaría en tu clínica. Sin compromiso.',
+  duracion: '30 min',         // la misma que tenga el evento en Cal.com
+  formato:  'Videollamada',
+};
+
+/* ══════════════════════════════════════════════════════════════
+   2. FUNCIONAMIENTO — de aquí para abajo no hace falta tocar nada
+   (los textos de "no encaja" están en pintarNoEncaja)
+   ══════════════════════════════════════════════════════════════ */
+const GRACIAS_URL = '/gracias';
+const ESPERA_CALENDARIO_MS = 12000; // si en este tiempo no carga, sale el plan B
+const ES_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const $ = id => document.getElementById(id);
+
+const yaEnviados = new Set();
+function evento(nombre, params) {
+  if (yaEnviados.has(nombre)) return;
+  yaEnviados.add(nombre);
+  if (typeof fbq !== 'undefined') fbq('trackCustom', nombre, params || {});
+}
+const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => new Intl.NumberFormat('de-DE').format(Math.round(n)); // 'de-DE' pone el punto también en 1.610
+
+let datos = null;
+try { datos = JSON.parse(localStorage.getItem('diag_result') || 'null'); } catch (e) {}
+
+if (!datos || !datos.email) location.replace('/quiz'); // sin datos del quiz no hay nada que enseñar
+else if (datos.encaja) pintarAgenda();
+else pintarNoEncaja();
+
+function pintarAgenda() {
+  const nombre = esc(String(datos.name).trim().split(/\s+/)[0]);
+  const iniciales = esc(PERSONA.nombre.split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase());
+  $('content').innerHTML = `
+    <span class="eyebrow">Último paso · Agenda tu llamada</span>
+    <h1>${nombre}, elige cuándo hablamos</h1>
+    ${datos.costeTotal ? `<p class="cifra">Con tus respuestas, en responder y dar citas se os van unas <strong>${num(datos.horasAnio)} horas al año (unos ${num(datos.costeTotal)} €)</strong>. Es una estimación: en la llamada la ajustamos a tu caso.</p>` : ''}
+    <div class="profile">
+      ${PERSONA.foto ? `<img class="avatar" src="${esc(PERSONA.foto)}" alt="${esc(PERSONA.nombre)}">` : `<div class="avatar" aria-hidden="true">${iniciales}</div>`}
+      <div>
+        <div class="profile-name">${esc(PERSONA.nombre)}</div>
+        <div class="profile-role">${esc(PERSONA.cargo)}</div>
+        <div class="profile-text">${esc(PERSONA.frase)}</div>
+        <div class="chips"><span class="chip">${esc(PERSONA.duracion)}</span><span class="chip">${esc(PERSONA.formato)}</span></div>
+      </div>
+    </div>
+    <div id="agenda"></div>
+    <p class="note">El informe con el detalle te llega por email.</p>`;
+  evento('VeAgenda');
+  if (datos.conFecha) evento('VeCalendario', { content_name: 'Diagnostico', value: datos.costeTotal || 0, currency: 'EUR' });
+  else evento('ResultadoSinFecha');
+  montarCalendario();
+}
+
+// Entiende el enlace de Cal.com se pegue como se pegue
+function leerCalendario(valor) {
+  const v = String(valor || '').trim();
+  if (!v) return { tipo: 'vacio' };
+  const m = v.match(/^(?:https?:\/\/)?(?:www\.|app\.)?cal\.com\/([^?#]+)/i);
+  if (m) return { tipo: 'cal', link: m[1].replace(/\/+$/, '').replace(/\/embed$/, '') };
+  if (/^https?:\/\//i.test(v)) return { tipo: 'otro', url: v };
+  return { tipo: 'cal', link: v.replace(/^\/+|\/+$/g, '') };
+}
+
+function conDatos(url, campoTelefono) {
+  const u = new URL(url);
+  u.searchParams.set('name', datos.name);
+  u.searchParams.set('email', datos.email);
+  if (datos.phone) u.searchParams.set(campoTelefono, datos.phone);
+  return u.toString();
+}
+
+function montarCalendario() {
+  const cal = leerCalendario(CALENDAR_EMBED_URL);
+  if (cal.tipo === 'vacio') {
+    calendarioDeMuestra();
+    return;
+  }
+  if (cal.tipo === 'otro') {
+    const f = document.createElement('iframe');
+    f.className = 'otro'; f.title = 'Calendario'; f.src = conDatos(cal.url, 'phone');
+    $('agenda').appendChild(f);
+    return;
+  }
+
+  // Calendario oficial de Cal.com, con nombre, email y WhatsApp ya puestos
+  (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+  Cal("init", "agenda", { origin: "https://app.cal.com" });
+  const config = { layout: "month_view", theme: "light", useSlotsViewOnSmallScreen: "true", name: datos.name, email: datos.email };
+  if (datos.phone) config.attendeePhoneNumber = datos.phone;
+  Cal.ns.agenda("inline", { elementOrSelector: "#agenda", calLink: cal.link, config });
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  Cal.ns.agenda("ui", { hideEventTypeDetails: true, layout: "month_view", theme: "light", cssVarsPerTheme: { light: { "cal-brand": color } } });
+
+  // Plan B: si el calendario no carga, un botón que lo abre en su propia página
+  let listo = false, reservado = false;
+  const planB = () => {
+    if (listo || reservado || yaEnviados.has('AgendaPlanB')) return;
+    evento('AgendaPlanB');
+    const aviso = document.createElement('div');
+    aviso.className = 'aviso';
+    aviso.innerHTML = 'El calendario no ha cargado aquí. Ábrelo en su página: tus datos ya van puestos.<a class="btn">Elegir día y hora →</a>';
+    aviso.querySelector('a').href = conDatos('https://cal.com/' + cal.link, 'attendeePhoneNumber');
+    $('agenda').replaceChildren(aviso);
+    $('agenda').style.minHeight = '0';
+  };
+  Cal.ns.agenda("on", { action: "linkReady", callback: () => { listo = true; } });
+  Cal.ns.agenda("on", { action: "linkFailed", callback: planB });
+  setTimeout(planB, ESPERA_CALENDARIO_MS);
+
+  // Reserva hecha → /gracias. El evento Schedule lo manda Make, no el navegador.
+  Cal.ns.agenda("on", { action: "bookingSuccessfulV2", callback: e => {
+    if (reservado) return;
+    reservado = true;
+    const d = (e && e.detail && e.detail.data) || {};
+    try { localStorage.setItem('diag_cita', JSON.stringify({ inicio: d.startTime || '' })); } catch (err) {}
+    evento('AgendaReservada');
+    setTimeout(() => { location.href = GRACIAS_URL; }, 600);
+  } });
+}
+
+/* SOLO EN ESTE EJEMPLO: imita el calendario. En el quiz de verdad sale aquí el Cal.com del miembro. */
+function calendarioDeMuestra() {
+  const caja = $('agenda'), hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  let mes = new Date(hoy.getFullYear(), hoy.getMonth(), 1), dia = null;
+  const estilo = document.createElement('style');
+  estilo.textContent = '.m-top{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:10px;}.m-top b{font-weight:600}.m-top b::first-letter{text-transform:uppercase}.m-top b{display:inline-block}.m-top button{border:1px solid var(--line);background:none;border-radius:9px;width:40px;height:36px;font-size:17px;cursor:pointer;color:var(--text)}.m-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:14px}.m-dias span{padding:9px 0;color:#A8A198}.m-dias span.n{font-size:12px;padding:4px 0;color:var(--muted)}.m-dias button{border:0;border-radius:9px;padding:10px 0;font:600 14px Inter,sans-serif;background:rgba(var(--accent-rgb),.11);color:var(--accent-dark);cursor:pointer}.m-dias button.si{background:var(--accent);color:#fff}.m-horas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.m-horas button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 0;font:600 15px Inter,sans-serif;color:var(--text);cursor:pointer}.m-horas button.si{background:var(--accent);color:#fff}.m-nota{font-size:12.5px;color:var(--muted);text-align:center;margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}';
+  document.head.appendChild(estilo); caja.style.minHeight = '0';
+  const libre = d => d > hoy && d - hoy < 15 * 864e5 && d.getDay() % 6 !== 0;
+  if (![...Array(31).keys()].some(i => libre(new Date(mes.getFullYear(), mes.getMonth(), i + 1)) && new Date(mes.getFullYear(), mes.getMonth(), i + 1).getMonth() === mes.getMonth())) mes.setMonth(mes.getMonth() + 1);
+  const pintar = () => {
+    const hueco = (mes.getDay() + 6) % 7, total = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+    let h = '<div class="m-top"><button aria-label="Mes anterior" data-m="-1">‹</button><b>' + mes.toLocaleDateString('es-ES', { month:'long', year:'numeric' }) + '</b><button aria-label="Mes siguiente" data-m="1">›</button></div><div class="m-dias">' + ['L','M','X','J','V','S','D'].map(x => '<span class="n">' + x + '</span>').join('') + '<span></span>'.repeat(hueco);
+    for (let i = 1; i <= total; i++) { const d = new Date(mes.getFullYear(), mes.getMonth(), i); h += libre(d) ? '<button data-d="' + i + '"' + (dia && +dia === +d ? ' class="si"' : '') + '>' + i + '</button>' : '<span>' + i + '</span>'; }
+    h += '</div>';
+    if (dia) h += '<div class="m-horas">' + ['10:00','11:30','13:00','16:00','17:30','18:30'].map(x => '<button data-h="' + x + '">' + x + '</button>').join('') + '</div>';
+    caja.innerHTML = h + '<p class="m-nota">Calendario de muestra. Aquí sale el Cal.com de cada miembro.</p>';
+  };
+  let hora = null;
+  caja.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.m) { mes = new Date(mes.getFullYear(), mes.getMonth() + +b.dataset.m, 1); dia = null; pintar(); }
+    else if (b.dataset.d) { dia = new Date(mes.getFullYear(), mes.getMonth(), +b.dataset.d); pintar(); caja.querySelector('.m-horas').scrollIntoView({ behavior:'smooth', block:'center' }); }
+    else if (b.dataset.h && hora !== b.dataset.h) { hora = b.dataset.h; caja.querySelectorAll('[data-h]').forEach(x => { x.className = x === b ? 'si' : ''; x.textContent = x === b ? 'Confirmar' : x.dataset.h; }); }
+    else if (b.dataset.h) {
+      const [H, M] = hora.split(':'); dia.setHours(+H, +M);
+      localStorage.setItem('diag_cita', JSON.stringify({ inicio: dia.toISOString() }));
+      evento('AgendaReservada'); location.href = GRACIAS_URL;
+    }
+  };
+  pintar();
+}
+
+function pintarNoEncaja() {
+  const nombre = esc(String(datos.name).trim().split(/\s+/)[0]);
+  $('content').innerHTML = `
+    <span class="eyebrow">Tu resultado</span>
+    <h1>${nombre}, por ahora no te compensa</h1>
+    <p class="no-text">Con las consultas que os entran, el ahorro no pagaría el trabajo de montarlo, y preferimos decírtelo ahora. Si el cuestionario se ha dejado algo de tu clínica, cuéntanoslo y lo miramos.</p>
+    <div id="form-body">
+      <label class="form-label" for="f-note">¿Qué te gustaría quitarte de encima?</label>
+      <textarea class="form-textarea" id="f-note" placeholder="Cómo lo hacéis hoy, qué se repite…"></textarea>
+      <button type="button" class="btn" id="btn-form">Quiero que lo miréis</button>
+    </div>
+    <div id="form-success" style="display:none"><p class="no-text"><strong>Recibido.</strong> Lo miramos y te decimos con honestidad qué vemos.</p></div>
+    <p class="note">Ya tenemos tu email y tu WhatsApp, no hace falta que los repitas.</p>`;
+  evento('VeAgenda');
+  evento('ResultadoNoEncaja');
+  $('btn-form').onclick = enviarNoEncaje;
+}
+
+function enviarNoEncaje() {
+  const btn = $('btn-form');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  const payload = {
+    name: datos.name, email: datos.email, phone: datos.phone || '',
+    note: $('f-note').value.trim(),
+    company: datos.company || '',
+    score: datos.score || 0,
+    nivel: 'No encaja',
+    respuestas: datos.answers || [],
+    source: 'Diagnóstico - No encaja',
+    fbp: datos.fbp || '', fbc: datos.fbc || '', fbclid: datos.fbclid || '',
+    event_source_url: location.href,
+    tags: ['diagnostico-no-encaja', 'nurturing'],
+  };
+  if (ES_LOCAL) { window.__payload = payload; console.log('[datos para el webhook «no encaja»]', JSON.stringify(payload, null, 2)); }
+  const envio = WEBHOOK_URL_NOENCAJE
+    ? fetch(WEBHOOK_URL_NOENCAJE, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) }).catch(() => {})
+    : Promise.resolve();
+  envio.then(() => { $('form-body').style.display = 'none'; $('form-success').style.display = 'block'; });
+}
+</script>
+</body>
+</html>

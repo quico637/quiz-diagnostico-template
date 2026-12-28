@@ -31,15 +31,15 @@ src="https://www.facebook.com/tr?id=TU_PIXEL_ID_AQUI&ev=PageView&noscript=1"
 <style>
 /* ══ COLORES DE TU MARCA — cambia estas líneas (las mismas en las 4 páginas) ══ */
 :root {
-  --accent:#2554D6;           /* color principal: botones, barra, selección */
-  --accent-dark:#1B41AC;      /* el mismo, un poco más oscuro */
-  --accent-rgb:37,84,214;     /* el mismo color principal, en R,G,B */
-  --bg:#F5F6F9;               /* fondo */
+  --accent:#0F6B66;           /* color principal: botones, barra, selección */
+  --accent-dark:#0A4F4B;      /* el mismo, un poco más oscuro */
+  --accent-rgb:15,107,102;     /* el mismo color principal, en R,G,B */
+  --bg:#F7F5F1;               /* fondo */
   --card:#FFFFFF;             /* tarjetas */
-  --text:#171B24;             /* texto */
-  --muted:#565F6E;            /* texto secundario */
-  --line:rgba(23,27,36,0.11); /* bordes */
-  --error:#B3261E;
+  --text:#25231F;             /* texto */
+  --muted:#676158;            /* texto secundario */
+  --line:rgba(15,107,102,0.15); /* bordes */
+  --error:#7A2E3A;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body {
@@ -47,6 +47,7 @@ body {
   min-height:100vh; display:flex; flex-direction:column; align-items:center;
   padding:36px 20px 70px; -webkit-font-smoothing:antialiased;
 }
+body::before { content:''; position:fixed; top:-220px; left:50%; transform:translateX(-50%); width:760px; height:640px; background:radial-gradient(ellipse,rgba(var(--accent-rgb),0.13) 0%,transparent 70%); pointer-events:none; z-index:-1; }
 h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
 .nav { width:100%; max-width:640px; margin-bottom:32px; display:flex; align-items:center; justify-content:space-between; }
 .nav-logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); }
@@ -66,7 +67,7 @@ h1 { font-weight:700; font-size:clamp(23px,4.5vw,31px); line-height:1.2; letter-
 .cifra { font-size:14.5px; line-height:1.55; color:var(--muted); margin-bottom:18px; }
 .cifra strong { color:var(--text); font-weight:600; }
 .profile { display:flex; gap:14px; align-items:center; padding:14px; margin-bottom:18px; border:1px solid var(--line); border-radius:13px; }
-.avatar { width:60px; height:60px; border-radius:50%; flex-shrink:0; object-fit:cover; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Manrope',sans-serif; font-weight:700; font-size:20px; }
+.avatar { width:92px; height:92px; border-radius:50%; flex-shrink:0; object-fit:cover; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Manrope',sans-serif; font-weight:700; font-size:30px; }
 .profile-name { font-family:'Manrope',sans-serif; font-weight:700; font-size:16px; }
 .profile-role { font-size:13px; color:var(--muted); }
 .profile-text { font-size:13.5px; line-height:1.5; margin-top:6px; }
@@ -93,7 +94,7 @@ h1 { font-weight:700; font-size:clamp(23px,4.5vw,31px); line-height:1.2; letter-
   .eyebrow { margin-bottom:9px; padding:5px 12px; }
   .cifra { font-size:13.5px; margin-bottom:13px; }
   .profile { padding:11px; gap:11px; margin-bottom:12px; }
-  .avatar { width:48px; height:48px; font-size:16px; }
+  .avatar { width:78px; height:78px; font-size:26px; }
   .profile-text { font-size:13px; margin-top:4px; }
 }
 </style>
@@ -155,7 +156,7 @@ const WEBHOOK_URL_NOENCAJE = '';
 const PERSONA = {
   nombre:   'Tu Nombre',
   cargo:    'Tu cargo · Tu Marca',
-  foto:     '',               // URL de tu foto (cuadrada). Vacío = salen tus iniciales
+  foto:     '',               // Opcional, pero ayuda mucho: tu foto, cuadrada y mirando a cámara. Súbela a esta carpeta y pon '/foto.jpg'. Vacío = tus iniciales
   frase:    'Te explico tu resultado y cómo quedaría en tu empresa. Sin compromiso.',
   duracion: '30 min',         // la misma que tenga el evento en Cal.com
   formato:  'Videollamada',
@@ -192,7 +193,7 @@ function pintarAgenda() {
   $('content').innerHTML = `
     <span class="eyebrow">Último paso · Agenda tu llamada</span>
     <h1>${nombre}, elige cuándo hablamos</h1>
-    ${datos.costeTotal ? `<p class="cifra">Con tus respuestas, en esto se os van unas <strong>${num(datos.horasAnio)} horas al año (unos ${num(datos.costeTotal)} €)</strong>. Es una estimación: en la llamada la ajustamos a tu caso.</p>` : ''}
+    ${datos.costeTotal ? `<p class="cifra">Con tus respuestas, en esa tarea se os van unas <strong>${num(datos.horasAnio)} horas al año (unos ${num(datos.costeTotal)} €)</strong>. Es una estimación: en la llamada la ajustamos a tu caso.</p>` : ''}
     <div class="profile">
       ${PERSONA.foto ? `<img class="avatar" src="${esc(PERSONA.foto)}" alt="${esc(PERSONA.nombre)}">` : `<div class="avatar" aria-hidden="true">${iniciales}</div>`}
       <div>
@@ -231,7 +232,7 @@ function conDatos(url, campoTelefono) {
 function montarCalendario() {
   const cal = leerCalendario(CALENDAR_EMBED_URL);
   if (cal.tipo === 'vacio') {
-    $('agenda').innerHTML = '<div class="aviso">Aquí va tu calendario. Pega tu evento de Cal.com en <strong>CALENDAR_EMBED_URL</strong>, arriba del script de <strong>resultado.html</strong>.</div>';
+    $('agenda').innerHTML = '<div class="aviso">Aquí va tu calendario. Pega el enlace de tu evento de Cal.com en <strong>CALENDAR_EMBED_URL</strong>, arriba del script de <strong>resultado.html</strong>.</div>';
     $('agenda').style.minHeight = '0';
     return;
   }
@@ -283,7 +284,7 @@ function pintarNoEncaja() {
   $('content').innerHTML = `
     <span class="eyebrow">Tu resultado</span>
     <h1>${nombre}, por ahora no te compensa</h1>
-    <p class="no-text">Con lo que nos has contado, el ahorro no pagaría el trabajo de montarlo. Preferimos decírtelo ahora. Si el cuestionario se ha dejado algo importante de tu caso, cuéntanoslo y lo miramos.</p>
+    <p class="no-text">Con lo que nos has contado, el ahorro no pagaría el trabajo de montarlo, y preferimos decírtelo ahora. Si el cuestionario se ha dejado algo de tu caso, cuéntanoslo y lo miramos.</p>
     <div id="form-body">
       <label class="form-label" for="f-note">¿Qué te gustaría quitarte de encima?</label>
       <textarea class="form-textarea" id="f-note" placeholder="Cómo lo hacéis hoy, qué se repite…"></textarea>

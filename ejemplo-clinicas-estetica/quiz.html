@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico para clínicas de estética</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@23.8.0/build/css/intlTelInput.css">
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@23.8.0/build/js/intlTelInputWithUtils.min.js"></script>
+<!-- Meta Pixel — cambia TU_PIXEL_ID_AQUI por el ID de tu píxel (idéntico en index, quiz, resultado y gracias; dos veces por archivo) -->
+<script>
+if (true) { // EJEMPLO: el píxel está simulado siempre
+  // En tu ordenador no se manda nada a Meta: los eventos salen en la consola.
+  window.__eventos = [];
+  window.fbq = function () { var a = [].slice.call(arguments); window.__eventos.push(a); console.log('[pixel simulado]', JSON.stringify(a)); };
+} else {
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+}
+fbq('init', 'TU_PIXEL_ID_AQUI');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=TU_PIXEL_ID_AQUI&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel -->
+<style>
+/* ══ COLORES DE TU MARCA — cambia estas líneas (las mismas en las 4 páginas) ══ */
+:root {
+  --accent:#0F6B66;           /* color principal: botones, barra, selección */
+  --accent-dark:#0A4F4B;      /* el mismo, un poco más oscuro */
+  --accent-rgb:15,107,102;     /* el mismo color principal, en R,G,B */
+  --bg:#F7F5F1;               /* fondo */
+  --card:#FFFFFF;             /* tarjetas */
+  --text:#25231F;             /* texto */
+  --muted:#676158;            /* texto secundario */
+  --line:rgba(15,107,102,0.15); /* bordes */
+  --error:#7A2E3A;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  padding:36px 20px 70px; -webkit-font-smoothing:antialiased;
+}
+body::before { content:''; position:fixed; top:-220px; left:50%; transform:translateX(-50%); width:760px; height:640px; background:radial-gradient(ellipse,rgba(var(--accent-rgb),0.13) 0%,transparent 70%); pointer-events:none; z-index:-1; }
+h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
+.nav { width:100%; max-width:640px; margin-bottom:32px; display:flex; align-items:center; justify-content:space-between; }
+.nav-logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); }
+.nav-orb {
+  width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;
+}
+.nav-name { font-weight:700; font-size:17px; line-height:1.2; display:block; }
+.nav-sub { font-size:11.5px; color:var(--muted); display:block; }
+
+.quiz-wrap { width:100%; max-width:620px; }
+.quiz-header { text-align:center; margin-bottom:28px; }
+.quiz-eyebrow {
+  display:inline-block; background:rgba(var(--accent-rgb),0.08); color:var(--accent-dark);
+  border-radius:100px; padding:6px 14px; font-size:12px; font-weight:500; margin-bottom:16px;
+}
+.quiz-title { font-weight:700; font-size:clamp(26px,5vw,38px); line-height:1.15; letter-spacing:-0.02em; margin-bottom:10px; }
+.quiz-eyebrow i { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--accent); margin-right:8px; vertical-align:2px; }
+.quiz-title em { font-style:normal; color:var(--accent); }
+.quiz-subtitle { font-size:14px; color:var(--muted); line-height:1.5; }
+
+.progress-wrap { margin-bottom:18px; }
+.progress-top { display:flex; justify-content:space-between; margin-bottom:8px; font-size:12.5px; color:var(--muted); }
+.progress-num { font-weight:600; color:var(--accent-dark); }
+.progress-track { height:5px; background:rgba(var(--accent-rgb),0.13); border-radius:100px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--accent); border-radius:100px; transition:width .4s ease; }
+
+.card {
+  background:var(--card); border:1px solid var(--line); border-radius:16px; padding:30px 28px;
+  box-shadow:0 18px 50px rgba(23,27,36,0.06);
+}
+#question-screen { transition:opacity .18s ease; }
+#question-screen.cambiando { opacity:0; }
+.q-illus { height:74px; display:flex; justify-content:center; margin:-4px 0 14px; color:var(--accent); }
+.q-illus svg { height:100%; width:auto; overflow:visible; }
+.q-illus .cae { animation:cae .5s ease both; }
+.q-illus .gira { transform-box:view-box; transform-origin:60px 40px; animation:gira 3s linear infinite; }
+.q-illus .traza { stroke-dasharray:100; stroke-dashoffset:100; animation:traza 1.6s .3s ease forwards; }
+@keyframes cae { from { opacity:0; transform:translateY(-9px); } }
+@keyframes gira { to { transform:rotate(360deg); } }
+@keyframes traza { to { stroke-dashoffset:0; } }
+@media (prefers-reduced-motion:reduce) { .q-illus * { animation:none !important; stroke-dashoffset:0 !important; } }
+.q-num { display:block; font-size:13px; font-weight:500; color:var(--accent); margin-bottom:7px; }
+.q-text { font-weight:700; font-size:clamp(18px,3vw,22px); line-height:1.3; margin-bottom:20px; }
+.options { display:flex; flex-direction:column; gap:9px; }
+.option {
+  background:var(--card); border:1px solid var(--line); border-radius:11px; padding:14px 16px;
+  display:flex; align-items:center; gap:12px; text-align:left; width:100%; cursor:pointer;
+  font-family:inherit; font-size:15px; font-weight:500; line-height:1.35; color:var(--text);
+  transition:border-color .15s, background .15s;
+}
+@media (hover:hover) { .option:hover { border-color:rgba(var(--accent-rgb),0.5); } }
+.option.selected { border-color:var(--accent); background:rgba(var(--accent-rgb),0.07); }
+.option-radio { width:19px; height:19px; border-radius:50%; border:1.5px solid rgba(23,27,36,0.28); flex-shrink:0; }
+.option.selected .option-radio { border:6px solid var(--accent); }
+.option:focus-visible, .btn-back:focus-visible, .btn-analyze:focus-visible { outline:3px solid rgba(var(--accent-rgb),0.35); outline-offset:2px; }
+.btn-back { background:none; border:none; color:var(--muted); font-family:inherit; font-size:13px; padding:14px 4px 0; cursor:pointer; visibility:hidden; }
+.btn-back.visible { visibility:visible; }
+
+/* FORMULARIO Y PANTALLA DE SALIDA */
+.email-screen, .exit-screen { display:none; }
+.email-title { font-weight:700; font-size:26px; line-height:1.2; letter-spacing:-0.01em; text-align:center; margin-bottom:8px; }
+.email-sub { font-size:14px; color:var(--muted); line-height:1.55; text-align:center; margin-bottom:22px; }
+.field {
+  width:100%; background:var(--card); border:1px solid rgba(23,27,36,0.2); border-radius:11px; padding:14px 16px;
+  font-family:inherit; font-size:16px; color:var(--text); outline:none; display:block; /* 16px evita el zoom de iOS */
+}
+.field::placeholder { color:#8A92A0; }
+.field:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(var(--accent-rgb),0.14); }
+.field.invalid { border-color:var(--error); }
+.field-wrap { margin-bottom:12px; }
+.field-error { display:none; font-size:13px; color:var(--error); margin:6px 2px 0; }
+.field-error.visible { display:block; }
+.iti { width:100%; }
+.iti__country-list { font-size:14px; }
+.btn-analyze {
+  width:100%; background:var(--accent); color:#fff; border:none; border-radius:11px; padding:16px;
+  font-family:inherit; font-weight:600; font-size:16px; cursor:pointer; margin-top:4px; display:block; text-align:center; text-decoration:none;
+}
+.btn-analyze:hover { background:var(--accent-dark); }
+.btn-analyze[disabled] { opacity:.65; cursor:wait; }
+.email-legal { font-size:11.5px; color:var(--muted); margin-top:12px; line-height:1.5; text-align:center; }
+.email-legal a { color:inherit; }
+.exit-screen .card { text-align:center; }
+.exit-back { background:none; border:none; font-family:inherit; font-size:14px; color:var(--muted); text-decoration:underline; cursor:pointer; margin-top:16px; }
+
+/* PREPARANDO EL INFORME */
+.loading-screen { display:none; }
+.loading-screen .card { text-align:center; padding:38px 28px 34px; }
+.rueda { width:52px; height:52px; border-radius:50%; border:4px solid rgba(var(--accent-rgb),0.15); border-top-color:var(--accent); margin:0 auto 20px; animation:rueda .9s linear infinite; }
+@keyframes rueda { to { transform:rotate(360deg); } }
+.pasos { list-style:none; display:inline-block; text-align:left; margin-top:6px; }
+.pasos li { display:flex; align-items:center; gap:11px; font-size:15px; line-height:1.4; padding:7px 0; color:var(--muted); opacity:.5; transition:opacity .3s, color .3s; }
+.pasos li::before { content:''; width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(var(--accent-rgb),0.35); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; }
+.pasos li.ahora { opacity:1; color:var(--text); }
+.pasos li.hecho { opacity:1; color:var(--text); }
+.pasos li.hecho::before { content:'✓'; background:var(--accent); border-color:var(--accent); }
+
+/* Móvil: la pregunta y todas sus respuestas se ven sin bajar, también dentro de Instagram (375×548) */
+@media (max-width:600px) {
+  body { padding:14px 14px 40px; }
+  .nav { margin-bottom:14px; }
+  .nav-orb { width:28px; height:28px; font-size:14px; }
+  .nav-name { font-size:15px; }
+  .nav-sub, .quiz-eyebrow { display:none; }
+  .quiz-header { margin-bottom:14px; }
+  .quiz-title { font-size:21px; margin-bottom:6px; }
+  .quiz-title br { display:none; }
+  .quiz-subtitle { font-size:12.5px; }
+  .progress-wrap { margin-bottom:12px; }
+  .card { padding:18px 16px; }
+  .q-illus { display:none; }
+  .q-num { font-size:12px; margin-bottom:4px; }
+  .q-text { font-size:17px; margin-bottom:12px; }
+  .options { gap:8px; }
+  .option { padding:11px 13px; font-size:14px; }
+  .btn-back { padding-top:10px; }
+  body.sin-cabecera .quiz-header { display:none; } /* en el formulario el título ya sobra */
+  .email-title { font-size:20px; }
+  .email-sub { font-size:13px; margin-bottom:16px; }
+  .field { padding:12px 14px; }
+}
+</style>
+</head>
+<body>
+<script>
+/* ══ CAPTURA DE ATRIBUCIÓN ══════════════════════════════════════
+   Guarda los parámetros de la URL (UTM, fbclid…) en cuanto la persona aterriza,
+   en CUALQUIER página, para no perder de qué anuncio viene al pasar de una a otra.
+   La clave 'diag_attrib' es la misma en las 4 páginas: si la renombras, en todas.
+   ═════════════════════════════════════════════════════════════ */
+(function () {
+  var KEY = 'diag_attrib';
+  var CAMPOS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
+                'fbclid','gclid','ttclid','msclkid','ref'];
+  try {
+    var p = new URLSearchParams(window.location.search);
+    var todos = {};
+    p.forEach(function (v, k) { todos[k] = v; });
+    var traeAlgo = CAMPOS.some(function (c) { return p.get(c); });
+    var previo = {};
+    try { previo = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    if (traeAlgo || !previo.landing_url) {
+      var rec = {
+        landing_url: window.location.href,
+        query_params: traeAlgo ? todos : (previo.query_params || {})
+      };
+      CAMPOS.forEach(function (c) { rec[c] = traeAlgo ? (p.get(c) || '') : (previo[c] || ''); });
+      localStorage.setItem(KEY, JSON.stringify(rec));
+    }
+  } catch (e) {}
+})();
+</script>
+<div class="nav">
+  <a href="/" class="nav-logo">
+    <!-- Logo: sustituye este cuadro con la inicial por tu <img> o SVG -->
+    <div class="nav-orb">A</div>
+    <div>
+      <span class="nav-name">Agenda Llena</span>
+      <span class="nav-sub">IA para clínicas de estética</span>
+    </div>
+  </a>
+</div>
+
+<div class="quiz-wrap">
+  <div class="quiz-header">
+    <div class="quiz-eyebrow"><i></i>Diagnóstico para clínicas de estética</div>
+    <h1 class="quiz-title">Descubre lo que os cuesta<br> <em>responder y dar citas</em> a mano</h1>
+    <p class="quiz-subtitle">5 preguntas · 1 minuto · Ves tu cifra al momento</p>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-top">
+      <span>Tu diagnóstico</span>
+      <span class="progress-num" id="progress-text">1 de 5</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:20%"></div></div>
+  </div>
+
+  <div id="question-screen">
+    <div class="card question-card">
+      <div class="q-illus" id="q-illus" aria-hidden="true"></div>
+      <span class="q-num" id="q-num"></span>
+      <h2 class="q-text" id="q-text"></h2>
+      <div class="options" id="options-wrap"></div>
+      <button type="button" class="btn-back" id="btn-back" onclick="prevQuestion()">← Pregunta anterior</button>
+    </div>
+  </div>
+
+  <!-- FORMULARIO: una pantalla. Obligatorios solo nombre, email y WhatsApp. -->
+  <div id="email-screen" class="email-screen">
+    <form class="card email-card" id="lead-form" novalidate>
+      <h2 class="email-title">¿A dónde quieres que te enviemos el informe?</h2>
+      <p class="email-sub">Tu resultado está listo. Lo ves ahora mismo y te llega el detalle por email.</p>
+      <div class="field-wrap">
+        <input type="text" class="field" id="user-name" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="name">
+        <p class="field-error" id="err-name">Escribe tu nombre para saber a quién va el informe.</p>
+      </div>
+      <div class="field-wrap">
+        <input type="email" class="field" id="user-email" placeholder="tu@clinica.com" aria-label="Tu email" autocomplete="email">
+        <p class="field-error" id="err-email">Revisa el email: ahí te llega el informe.</p>
+      </div>
+      <div class="field-wrap">
+        <input type="tel" class="field" id="user-phone" placeholder="WhatsApp" aria-label="Tu WhatsApp" autocomplete="tel">
+        <p class="field-error" id="err-phone">Revisa el número de WhatsApp y el prefijo del país.</p>
+      </div>
+      <div class="field-wrap">
+        <input type="text" class="field" id="user-company" placeholder="Nombre de la clínica (opcional)" aria-label="Nombre de la clínica, opcional" autocomplete="organization">
+      </div>
+      <button type="submit" class="btn-analyze" id="btn-submit">Ver mi informe →</button>
+      <p class="email-legal">Usamos tus datos para enviarte el informe, hablar contigo sobre él y medir nuestros anuncios. <u>Política de privacidad</u></p>
+    </form>
+  </div>
+
+  <!-- PREPARANDO EL INFORME: unos segundos antes de la agenda. Mientras, los datos viajan a Make. -->
+  <div id="loading-screen" class="loading-screen" role="status">
+    <div class="card">
+      <div class="rueda"></div>
+      <h2 class="email-title">Preparando tu informe</h2>
+      <ul class="pasos" id="pasos">
+        <li>Sumando las consultas de la semana</li>
+        <li>Pasándolas a horas al año</li>
+        <li>Poniendo precio a esas horas</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE SALIDA: filtro B2B. La ve quien busca un tratamiento y no tiene clínica. No deja datos ni se envía nada. -->
+  <div id="exit-screen" class="exit-screen">
+    <div class="card">
+      <h2 class="email-title">Gracias por tu tiempo</h2>
+      <p class="email-sub">Este diagnóstico es para clínicas: les descubre el tiempo que se les va en responder y dar citas. Si buscas un tratamiento, lo mejor es que escribas directamente a una clínica.</p>
+      <button type="button" class="exit-back" onclick="volverDeSalida()">← Me he equivocado, quiero volver</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   1. CONFIGURACIÓN — cambia esto antes de lanzar
+   ══════════════════════════════════════════════════════════════ */
+const WEBHOOK_URL   = '';  // URL del webhook de Make (escenario "QUIZ AUTOMATION"). Vacío = el quiz funciona pero no envía nada.
+
+/* Supuestos para la cifra anual, prudentes. En la agenda se dice que es una estimación. */
+const TARIFA_HORA  = 16;    // €/hora que le cuesta a la clínica la persona de recepción
+const SEMANAS_ANIO = 46;    // semanas de trabajo al año
+const COSTE_MINIMO = 5000;  // por debajo de esto al año, el sistema no se paga: no encaja
+
+/* A partir de esta nota el lead "encaja" y ve la agenda. Es el mismo 40 que usa el
+   filtro del escenario de Make: si lo cambias aquí, cámbialo también allí. */
+const CORTE_ENCAJA = 40;
+
+/* ══════════════════════════════════════════════════════════════
+   2. LAS 5 PREGUNTAS — cada miembro escribe las suyas según su nicho
+     score     0-100, cuánto se parece a tu cliente ideal
+     salida    true → sale sin ver el formulario (filtro B2B)
+     semana    veces a la semana        ┐ de aquí sale
+     minutos   minutos cada vez         ┘ la cifra anual
+     conFecha  false = «solo estoy mirando»
+     alto      true en los tramos buenos (prioridad alta)
+   ══════════════════════════════════════════════════════════════ */
+const questions = [
+  {
+    // Dice qué clínica trae cada anuncio. La última respuesta es el filtro B2B.
+    id:'sector',
+    text:'¿Qué tipo de clínica tenéis?',
+    options:[
+      {text:'Medicina estética',                       key:'medicina-estetica', score:100, flag:null},
+      {text:'Estética avanzada o láser',               key:'estetica-avanzada', score:100, flag:null},
+      {text:'Clínica dental con estética',             key:'dental',            score:90,  flag:null},
+      {text:'Otro tipo de clínica',                    key:'otra',              score:60,  flag:'orange'},
+      {text:'Busco un tratamiento para mí',           key:'paciente',          score:0,   flag:'red', salida:true},
+    ]
+  },
+  {
+    id:'volumen',
+    text:'¿Cuántas consultas os entran a la semana? (WhatsApp, llamadas, Instagram y web)',
+    options:[
+      {text:'Más de 150',       key:'mas-150',  score:100, semana:180, alto:true, flag:null},
+      {text:'Entre 75 y 150',   key:'75-150',   score:90,  semana:110, alto:true, flag:null},
+      {text:'Entre 30 y 75',    key:'30-75',    score:70,  semana:50,  flag:null},
+      {text:'Menos de 30',      key:'menos-30', score:30,  semana:20,  flag:'orange'},
+    ]
+  },
+  {
+    id:'tiempo',
+    text:'Entre responder, resolver dudas y cuadrar la cita, ¿cuánto se os va con cada una?',
+    options:[
+      {text:'Más de 15 minutos',      key:'mas-15',  score:100, minutos:18, flag:null},
+      {text:'Entre 10 y 15 minutos',  key:'10-15',   score:90,  minutos:12, flag:null},
+      {text:'Entre 5 y 10 minutos',   key:'5-10',    score:65,  minutos:7,  flag:null},
+      {text:'Menos de 5 minutos',     key:'menos-5', score:25,  minutos:3,  flag:'orange'},
+    ]
+  },
+  {
+    id:'equipo',
+    text:'¿Cuántas personas trabajáis en la clínica?',
+    options:[
+      {text:'Más de 10',  key:'mas-10', score:100, alto:true, flag:null},
+      {text:'De 4 a 10',  key:'4-10',   score:90,  alto:true, flag:null},
+      {text:'2 o 3',      key:'2-3',    score:65,  flag:null},
+      {text:'Solo yo',    key:'1',      score:25,  flag:'orange'},
+    ]
+  },
+  {
+    id:'urgencia',
+    text:'¿Cuándo os vendría bien empezar a recuperar ese tiempo?',
+    options:[
+      {text:'Cuanto antes, no damos abasto',  key:'cuanto-antes', score:100, conFecha:true,  flag:null},
+      {text:'En los próximos 3 meses',        key:'3-meses',      score:90,  conFecha:true,  flag:null},
+      {text:'Este año, sin prisa',            key:'este-ano',     score:60,  conFecha:true,  flag:null},
+      {text:'Solo estoy mirando',             key:'mirando',      score:30,  conFecha:false, flag:'orange'},
+    ]
+  },
+];
+
+/* Dibujo de cada pregunta (solo se ve en ordenador, para que en el móvil quepa todo) */
+const SVG = d => '<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const DIBUJOS = {
+  sector: SVG('<g class="cae"><path d="M32 34 V66 H88 V34" fill="#fff"/><path d="M27 34 L33 17 H87 L93 34 Z" fill="#fff"/><path d="M27 34 q5.5 8 11 0 q5.5 8 11 0 q5.5 8 11 0 q5.5 8 11 0 q5.5 8 11 0 q5.5 8 11 0"/></g><g class="cae" style="animation-delay:.15s"><path d="M41 66 V49 H55 V66"/><rect x="63" y="48" width="17" height="11" rx="1"/></g><path class="traza" pathLength="100" d="M60 21 V30 M55.500 25.500 H64.500" stroke-width="2"/>'),
+  volumen: SVG('<g class="cae"><path d="M20 14 H62 a5 5 0 0 1 5 5 V33 a5 5 0 0 1 -5 5 H34 L25 46 V38 H20 a5 5 0 0 1 -5 -5 V19 a5 5 0 0 1 5 -5 Z" fill="#fff"/><path d="M25 23 H56 M25 30 H45"/></g><g class="cae" style="animation-delay:.18s"><path d="M58 34 H100 a5 5 0 0 1 5 5 V53 a5 5 0 0 1 -5 5 H95 V66 L86 58 H58 a5 5 0 0 1 -5 -5 V39 a5 5 0 0 1 5 -5 Z" fill="#fff"/><g fill="currentColor" stroke="none"><circle cx="69" cy="46" r="2.200"/><circle cx="79" cy="46" r="2.200"/><circle cx="89" cy="46" r="2.200"/></g></g>'),
+  tiempo: SVG('<circle cx="60" cy="40" r="27" fill="#fff"/><path d="M60 17 V21 M83 40 H79 M60 63 V59 M37 40 H41"/><path d="M60 40 L70 46" stroke-width="2.400"/><path class="gira" d="M60 40 V22"/><circle cx="60" cy="40" r="2.200" fill="currentColor" stroke="none"/>'),
+  equipo: SVG('<path d="M22 64 H98" opacity=".4"/><g class="cae"><circle cx="38" cy="33" r="6" fill="#fff"/><path d="M26 61 q0 -16 12 -16 q12 0 12 16"/></g><g class="cae" style="animation-delay:.3s"><circle cx="82" cy="33" r="6" fill="#fff"/><path d="M70 61 q0 -16 12 -16 q12 0 12 16"/></g><g class="cae" style="animation-delay:.15s"><path d="M46 61 q0 -20 14 -20 q14 0 14 20 Z" fill="#fff"/><circle cx="60" cy="27" r="7.500" fill="#fff"/><path d="M54 43 L60 51 L66 43"/></g>'),
+  urgencia: SVG('<rect x="32" y="16" width="56" height="50" rx="4" fill="#fff"/><path d="M32 29 H88 M45 11 V20 M75 11 V20"/><g fill="currentColor" stroke="none" opacity=".45"><circle cx="43" cy="39" r="1.800"/><circle cx="54" cy="39" r="1.800"/><circle cx="66" cy="39" r="1.800"/><circle cx="77" cy="39" r="1.800"/><circle cx="43" cy="48" r="1.800"/><circle cx="54" cy="48" r="1.800"/><circle cx="77" cy="48" r="1.800"/><circle cx="43" cy="57" r="1.800"/><circle cx="54" cy="57" r="1.800"/></g><path class="traza" pathLength="100" d="M61 48 L65 52 L72 43" stroke-width="2.600"/>'),
+};
+
+/* Cuánto pesa cada pregunta en la nota final. Suman 100. */
+const PESOS = { sector:10, volumen:25, tiempo:25, equipo:30, urgencia:10 };
+
+/* ══════════════════════════════════════════════════════════════
+   3. FUNCIONAMIENTO — de aquí para abajo no hace falta tocar nada
+   ══════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const ES_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const ESPERA_INFORME_MS = 4500; // lo que dura «Preparando tu informe» antes de la agenda
+
+let currentQ = 0;
+let answers = [];
+let bloqueado = false;   // evita que un doble toque salte una pregunta
+let enviado = false;     // el formulario se envía una sola vez
+
+// ── Eventos: cada uno salta una vez por visita ────────────────
+const yaEnviados = new Set();
+function evento(nombre, params, estandar) {
+  if (yaEnviados.has(nombre)) return;
+  yaEnviados.add(nombre);
+  if (typeof fbq !== 'undefined') fbq(estandar ? 'track' : 'trackCustom', nombre, params || {});
+}
+
+// ── Selector de país. Si la librería no carga, el quiz sigue funcionando ──
+const phoneEl = $('user-phone');
+const iti = window.intlTelInput ? window.intlTelInput(phoneEl, {
+  initialCountry: 'es',
+  countryOrder: ['es', 'mx', 'co', 'ar', 'cl', 'pe', 'pt', 'fr', 'it', 'de'],
+  separateDialCode: true,
+  i18n: { searchPlaceholder: 'Buscar país' },
+}) : null;
+
+function leerTelefono() {
+  const escrito = phoneEl.value.trim();
+  if (!escrito) return '';
+  if (iti) return iti.isValidNumber() ? iti.getNumber() : '';
+  const n = escrito.replace(/[^\d+]/g, '');
+  if (n.replace('+', '').length < 9) return '';
+  return n[0] === '+' ? n : '+34' + n;
+}
+
+// ── Identificadores de Meta: sin ellos, la API de Conversiones no casa el lead con el anuncio ──
+function getCookie(name) {
+  const m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+  return m ? m.pop() : '';
+}
+function getAttrib() {
+  try { return JSON.parse(localStorage.getItem('diag_attrib') || '{}'); } catch (e) { return {}; }
+}
+function getMetaIds() {
+  let fbclid = new URLSearchParams(location.search).get('fbclid') || getAttrib().fbclid || '';
+  let fbc = getCookie('_fbc');
+  if (!fbc && fbclid) fbc = 'fb.1.' + Date.now() + '.' + fbclid;
+  if (!fbclid && fbc) {
+    const partes = fbc.split('.');
+    if (partes.length >= 4) fbclid = partes.slice(3).join('.');
+  }
+  return { fbp: getCookie('_fbp'), fbc: fbc || '', fbclid };
+}
+function getUTMs() {
+  const params = new URLSearchParams(location.search);
+  const a = getAttrib();
+  const leer = c => params.get(c) || a[c] || '';
+  return {
+    utm_source: leer('utm_source') || 'organico',
+    utm_medium: leer('utm_medium'),
+    utm_campaign: leer('utm_campaign'),
+    utm_content: leer('utm_content'),
+    utm_term: leer('utm_term'),
+    landing_url: a.landing_url || location.href,
+    query_params: JSON.stringify(a.query_params || {}),
+  };
+}
+
+// ── Preguntas ─────────────────────────────────────────────────
+function renderQuestion() {
+  const q = questions[currentQ];
+  $('q-illus').innerHTML = DIBUJOS[q.id] || '';
+  $('q-num').textContent = 'Pregunta ' + String(currentQ + 1).padStart(2, '0');
+  $('q-text').textContent = q.text;
+  $('progress-text').textContent = (currentQ + 1) + ' de ' + questions.length;
+  $('progress-fill').style.width = ((currentQ + 1) / questions.length * 100) + '%';
+  $('btn-back').classList.toggle('visible', currentQ > 0);
+  const wrap = $('options-wrap');
+  wrap.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option' + (answers[currentQ] && answers[currentQ].a === opt ? ' selected' : '');
+    btn.innerHTML = '<span class="option-radio"></span><span></span>';
+    btn.lastChild.textContent = opt.text;
+    btn.onclick = () => responder(opt, btn);
+    wrap.appendChild(btn);
+  });
+}
+
+function responder(opt, btn) {
+  if (bloqueado) return;
+  bloqueado = true;
+  const q = questions[currentQ];
+  evento('InitiateCheckout', { content_name: 'Diagnostico' }, true);
+  evento('QuizPregunta' + (currentQ + 1), { pregunta: q.id, numero: currentQ + 1 });
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[currentQ] = { q, a: opt };
+  setTimeout(() => {
+    if (opt.salida) return mostrarSalida();
+    if (currentQ === questions.length - 1) return mostrarFormulario();
+    currentQ++;
+    cambiarPregunta();
+  }, 260);
+}
+
+function cambiarPregunta() {
+  $('question-screen').classList.add('cambiando');
+  setTimeout(() => {
+    renderQuestion();
+    $('question-screen').classList.remove('cambiando');
+    bloqueado = false;
+  }, 180);
+}
+
+function prevQuestion() {
+  if (currentQ === 0 || bloqueado) return;
+  bloqueado = true;
+  currentQ--;
+  cambiarPregunta();
+}
+
+function mostrarPantalla(id) {
+  $('question-screen').style.display = id === 'question-screen' ? '' : 'none';
+  $('progress-wrap').style.display = id === 'question-screen' ? '' : 'none';
+  $('email-screen').style.display = id === 'email-screen' ? 'block' : 'none';
+  $('exit-screen').style.display = id === 'exit-screen' ? 'block' : 'none';
+  $('loading-screen').style.display = id === 'loading-screen' ? 'block' : 'none';
+  document.body.classList.toggle('sin-cabecera', id !== 'question-screen');
+  bloqueado = false;
+  window.scrollTo(0, 0);
+}
+
+function mostrarFormulario() {
+  mostrarPantalla('email-screen');
+  evento('QuizFormularioVisto');
+}
+
+function mostrarSalida() {
+  mostrarPantalla('exit-screen');
+  evento('QuizDescartado');
+}
+
+function volverDeSalida() {
+  answers.length = currentQ;
+  mostrarPantalla('question-screen');
+  renderQuestion();
+}
+
+// ── Nota de encaje ────────────────────────────────────────────
+const respuesta = id => (answers.find(x => x.q.id === id) || { a: {} }).a;
+
+function calcular() {
+  const pesoTotal = answers.reduce((s, x) => s + (PESOS[x.q.id] || 10), 0);
+  const hasDisqualifier = answers.some(x => x.a.disqualify);
+  const redFlags = answers.filter(x => x.a.flag === 'red').length;
+  const orangeFlags = answers.filter(x => x.a.flag === 'orange').length;
+  let score = hasDisqualifier ? 0
+    : Math.round(answers.reduce((s, x) => s + x.a.score * (PESOS[x.q.id] || 10), 0) / pesoTotal);
+  if (redFlags >= 2) score = Math.min(score, 20);
+  else if (redFlags === 1) score = Math.min(score, CORTE_ENCAJA - 2);
+  const conFecha = respuesta('urgencia').conFecha === true;
+  const horasAnio = Math.round((respuesta('volumen').semana || 0) * (respuesta('tiempo').minutos || 0) / 60 * SEMANAS_ANIO);
+  const costeTotal = Math.round(horasAnio * TARIFA_HORA / 100) * 100;
+  if (costeTotal < COSTE_MINIMO) score = Math.min(score, CORTE_ENCAJA - 2);
+  const encaja = score >= CORTE_ENCAJA && !hasDisqualifier;
+  return {
+    score, encaja, conFecha, hasDisqualifier, redFlags, orangeFlags, horasAnio,
+    costeTotal,
+    nivel: score >= 70 ? 'Alto' : score >= CORTE_ENCAJA ? 'Medio' : 'Bajo',
+    prioridadAlta: encaja && conFecha && !!respuesta('volumen').alto && !!respuesta('equipo').alto,
+  };
+}
+
+// ── Formulario ────────────────────────────────────────────────
+function marcarError(input, idError, mal) {
+  $(idError).classList.toggle('visible', mal);
+  input.classList.toggle('invalid', mal);
+  input.setAttribute('aria-invalid', mal);
+}
+[['user-name','err-name'], ['user-email','err-email'], ['user-phone','err-phone']].forEach(([i, e]) =>
+  $(i).addEventListener('input', () => marcarError($(i), e, false)));
+
+$('lead-form').addEventListener('submit', ev => { ev.preventDefault(); enviarFormulario(); });
+
+function enviarFormulario() {
+  if (enviado) { if (haVuelto) location.href = '/resultado'; return; }
+  const name = $('user-name').value.trim();
+  const email = $('user-email').value.trim();
+  const phone = leerTelefono();
+  const company = $('user-company').value.trim();
+  const fallos = [
+    [$('user-name'), 'err-name', !name],
+    [$('user-email'), 'err-email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)],
+    [phoneEl, 'err-phone', !phone],
+  ];
+  fallos.forEach(f => marcarError(f[0], f[1], f[2]));
+  const primero = fallos.find(f => f[2]);
+  if (primero) { primero[0].focus(); return; }
+
+  enviado = true;
+  document.activeElement && document.activeElement.blur(); // cierra el teclado del móvil
+  evento('QuizFormularioEnviado');
+  // CompleteRegistration, Lead y Schedule NO se disparan aquí: los manda Make por la
+  // API de Conversiones. Si también salieran del navegador, contarían doble.
+
+  const r = calcular(), utms = getUTMs(), meta = getMetaIds();
+  const texto = id => respuesta(id).text || '';
+  const payload = {
+    name, email, phone,
+    score: r.score, nivel: r.nivel,
+    coste_anual: r.costeTotal,
+    horas_anuales: r.horasAnio,
+    coste_hora: TARIFA_HORA,
+    sector: texto('sector'),
+    frecuencia: texto('volumen'),
+    minutos_tarea: texto('tiempo'),
+    tamano: texto('equipo'),
+    urgencia: texto('urgencia'),
+    con_fecha: r.conFecha,
+    prioridad: r.prioridadAlta ? 'alta' : 'normal',
+    // Campos del quiz anterior: van vacíos para no romper lo que ya tengas conectado
+    company, perfil: '', quien: '', dependencia: '',
+    descartado: r.hasDisqualifier,
+    source: utms.utm_source === 'organico' ? 'Diagnóstico - Orgánico' : 'Diagnóstico - ' + utms.utm_source,
+    utm_source: utms.utm_source,
+    utm_medium: utms.utm_medium,
+    utm_campaign: utms.utm_campaign,
+    utm_content: utms.utm_content,
+    utm_term: utms.utm_term,
+    fbp: meta.fbp, fbc: meta.fbc, fbclid: meta.fbclid,
+    event_source_url: location.href,
+    landing_url: utms.landing_url,
+    query_params: utms.query_params,
+    tags: [
+      'diagnostico',
+      'encaje-' + r.nivel.toLowerCase(),
+      'sector-' + respuesta('sector').key,
+      'urgencia-' + respuesta('urgencia').key,
+      ...(r.conFecha ? [] : ['sin-fecha']),
+      ...(r.prioridadAlta ? ['prioridad-alta'] : []),
+      utms.utm_source === 'meta' ? 'paid-meta' : 'origen-' + utms.utm_source,
+    ],
+  };
+  if (ES_LOCAL) { window.__payload = payload; console.log('[datos para el webhook]', JSON.stringify(payload, null, 2)); }
+
+  // Lo que lee /resultado (y /gracias, para el nombre)
+  localStorage.setItem('diag_result', JSON.stringify({
+    name, email, phone, company, score: r.score, encaja: r.encaja, conFecha: r.conFecha,
+    costeTotal: r.costeTotal, horasAnio: r.horasAnio, hasDisqualifier: r.hasDisqualifier,
+    redFlags: r.redFlags, orangeFlags: r.orangeFlags,
+    fbp: meta.fbp, fbc: meta.fbc, fbclid: meta.fbclid,
+    answers: answers.map(x => ({ id: x.q.id, q: x.q.text, a: x.a.text, score: x.a.score, flag: x.a.flag })),
+  }));
+
+  if (WEBHOOK_URL) fetch(WEBHOOK_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
+
+  // «Preparando tu informe»: los pasos se van marcando y al terminar pasa a la agenda
+  mostrarPantalla('loading-screen');
+  const pasos = [...$('pasos').children];
+  pasos.forEach((li, i) => {
+    li.className = i ? '' : 'ahora';
+    setTimeout(() => {
+      li.className = 'hecho';
+      if (pasos[i + 1]) pasos[i + 1].className = 'ahora';
+    }, ESPERA_INFORME_MS * (i + 1) / (pasos.length + 0.4));
+  });
+  setTimeout(() => { location.href = '/resultado'; }, ESPERA_INFORME_MS);
+}
+
+// Si vuelve atrás desde la agenda, el botón le lleva otra vez a ella sin enviar los datos dos veces
+let haVuelto = false;
+window.addEventListener('pageshow', e => {
+  if (!e.persisted || !enviado) return;
+  haVuelto = true;
+  mostrarPantalla('email-screen');
+});
+
+renderQuestion();
+</script>
+</body>
+</html>

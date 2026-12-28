@@ -1,16 +1,18 @@
 # Plantilla del quiz · IA Founders Accelerator, Fase 2
 
-El embudo al que mandas tus anuncios: **quiz → formulario corto → agenda → gracias**. Está pensado para una sola cosa: que la gente agende la llamada.
+El embudo B2B al que mandas tus anuncios: **quiz → formulario corto → agenda → gracias**. Está pensado para una sola cosa: que la empresa agende la llamada y conteste a tu WhatsApp.
 
 Son páginas HTML sueltas, sin programas que instalar. Se publican en Vercel en un par de clics.
 
 | Página | Para qué sirve |
 |---|---|
-| `quiz.html` → `/quiz` | 5 preguntas de un toque y un formulario con nombre, email y WhatsApp |
-| `resultado.html` → `/resultado` | Solo agendar: su cifra, tu foto y tu calendario de Cal.com con sus datos ya puestos |
-| `gracias.html` → `/gracias` | Le pide que conteste a tu WhatsApp y le enseña tu vídeo |
+| `quiz.html` → `/quiz` | 5 preguntas de un toque, un formulario corto y unos segundos de «Preparando tu informe» |
+| `resultado.html` → `/resultado` | Solo agendar: su cifra, quién eres y tu calendario de Cal.com con sus datos ya puestos |
+| `gracias.html` → `/gracias` | Le pide que conteste a tu WhatsApp para asegurar la llamada |
 | `privacidad.html` → `/privacidad` | Política de privacidad (texto de ejemplo) |
 | `index.html` → `/` | Portada de relleno. Los anuncios van directos a `/quiz` |
+
+En [`ejemplo-clinicas-estetica/`](ejemplo-clinicas-estetica/) tienes la plantilla ya adaptada a un nicho. Úsala de guía: **la estructura es la misma y las preguntas son las tuyas.** Para verla, pide a Claude Code que te la abra en local con su `servidor.py`. Esa carpeta no se publica en tu web.
 
 > **¿Ya tenías montado el quiz anterior?** No empieces de cero: usa [`prompt-migrar-quiz-antiguo.md`](prompt-migrar-quiz-antiguo.md).
 
@@ -26,7 +28,7 @@ Para adaptar las preguntas a tu nicho, usa [`prompt-adaptar-quiz.md`](prompt-ada
 ## Lo que tienes que cambiar
 
 ### 1. Tu marca
-- **Nombre y logo:** `Tu Marca`, `Tu categoría de negocio` y la `T` del cuadro, en las cuatro páginas.
+- **Nombre y logo:** `Tu Marca`, `Tu categoría de negocio` y la `T` del cuadro, en `index`, `quiz` y `resultado`. La página de gracias no lleva logo.
 - **Colores:** las líneas de `:root`, al principio de cada página. Con cambiar `--accent`, `--accent-dark` y `--accent-rgb` suele bastar. Pon los mismos en las cuatro.
 
 ### 2. El píxel de Meta
@@ -34,18 +36,21 @@ Cambia `TU_PIXEL_ID_AQUI` por tu Dataset ID en `index`, `quiz`, `resultado` y `g
 
 ### 3. El quiz (`quiz.html`, arriba del último script)
 - `WEBHOOK_URL`: la dirección del webhook de tu escenario **QUIZ AUTOMATION** de Make.
-- `MINUTOS_POR_TAREA` y `TARIFA_HORA`: con esto se calcula la cifra anual. Usa valores prudentes, porque en la llamada te van a preguntar de dónde salen.
-- `CONTENIDO_URL` (opcional): tu canal o tu newsletter, para quien no llega a tu mínimo de facturación.
-- **Las 5 preguntas.** La primera respuesta de «facturación» es tu **mínimo**: quien la elige ve una despedida y no llega al formulario. Viene en 300.000 € como ejemplo. Pon el tuyo según tu oferta de la Fase 1.
-- «Excel, papel o nada» descarta a la persona. Si en tu nicho esa gente sí es buen cliente, quita `disqualify:true`, cambia `flag:'red'` por `flag:null` y súbele el `score`.
+- `TARIFA_HORA`: lo que le cuesta a la empresa una hora de quien hace la tarea. Sé prudente, porque en la llamada te van a preguntar de dónde sale.
+- `COSTE_MINIMO`: por debajo de esta cifra al año, tu sistema no se paga solo y la persona no ve la agenda. Viene en 5.000 €, el mismo filtro de la Fase 1.
+- **El título** empieza siempre por «Descubre».
+- **Las 5 preguntas dependen de tu nicho.** Las que vienen son genéricas: escribe las tuyas. Lo que no cambia es para qué sirve cada una: qué tipo de empresa es, cuántas veces a la semana, cuánto tiempo cada vez, cuánta gente trabaja y para cuándo lo quieren.
+- **El filtro B2B** es la última respuesta de la primera pregunta, la que lleva `salida:true`. Quien la elige se va sin dejar datos. Escríbela pensando en quién te va a llegar por error: si vendes a clínicas, es «Busco un tratamiento para mí».
+- **Los tres pasos de «Preparando tu informe»**, con las palabras de tu nicho.
 
 ### 4. La agenda (`resultado.html`, arriba del script)
 - `CALENDAR_EMBED_URL`: el enlace de tu evento de Cal.com, por ejemplo `https://cal.com/tu-usuario/diagnostico`.
-- `PERSONA`: tu nombre, cargo, foto y la duración real de la llamada. **Pon tu foto:** la gente agenda con una persona, no con un logo.
+- `PERSONA`: tu nombre, tu cargo y la duración real de la llamada.
+- **Tu foto** (opcional): cuadrada y mirando a cámara. Súbela a la carpeta como `foto.jpg` y pon `foto: '/foto.jpg'`. Sin foto salen tus iniciales, pero la gente agenda mejor con una cara delante.
 - `WEBHOOK_URL_NOENCAJE` (opcional): otro webhook, para quien no encaja y aun así te cuenta su caso.
 
 ### 5. La página de gracias (`gracias.html`)
-- `VSL_EMBED_URL`: el enlace normal de tu vídeo en YouTube, Loom o Vimeo. Si lo dejas vacío, el bloque no sale.
+No hay que tocar nada. Lee el texto y comprueba que vas a cumplirlo: dice que escribes tú por WhatsApp.
 
 ### 6. La privacidad
 Cambia los datos de ejemplo de `privacidad.html` por los tuyos y pide que te la revise alguien que sepa. Es un texto genérico, no asesoría legal.
@@ -73,9 +78,8 @@ Hola, {{1.name}}:
 
 Esto es lo que sale con tus respuestas:
 
-- Volumen al mes: {{1.volumen}}
-- Cómo os llega: {{1.canal}}
-- Con qué lo gestionáis: {{1.sistema}}
+- Veces a la semana: {{1.frecuencia}}
+- Tiempo cada vez: {{1.minutos_tarea}}
 - Horas al año que se os van: {{1.horas_anuales}}
 - Lo que os cuesta: unos {{1.coste_anual}} € al año
 
@@ -98,13 +102,15 @@ El token de Meta va **solo dentro de Make**. Si exportas tu escenario y lo subes
 - [ ] Has rellenado el quiz entero desde el móvil, abriéndolo dentro de Instagram, en menos de 2 minutos.
 - [ ] El lead de prueba ha entrado en Airtable y te ha llegado el correo.
 - [ ] Has reservado una llamada de prueba, has acabado en `/gracias` y la fecha aparece en Airtable. Luego la has cancelado.
-- [ ] Con la respuesta de facturación más baja sales sin ver el formulario.
+- [ ] Con la última respuesta de la primera pregunta sales sin ver el formulario.
+- [ ] Has escrito por WhatsApp al número de prueba para confirmar, como dice la página de gracias.
 - [ ] En el Administrador de eventos de Meta ves los eventos de [`eventos-por-pantalla.md`](eventos-por-pantalla.md).
 
 ## Cómo funciona por dentro
 
-- La nota va de 0 a 100. **A partir de 40 encaja** y ve la agenda. Es el mismo 40 del filtro de Make: si lo cambias en `CORTE_ENCAJA`, cámbialo también allí.
+- La nota va de 0 a 100. **A partir de 40 encaja** y ve la agenda. Si la cifra anual no llega a `COSTE_MINIMO`, no encaja aunque el resto puntúe bien. Es el mismo 40 del filtro de Make: si lo cambias en `CORTE_ENCAJA`, cámbialo también allí.
 - `localStorage.diag_result` lleva los datos del quiz a la agenda. `diag_attrib` guarda de qué anuncio viene la persona. `diag_cita` lleva la fecha reservada a la página de gracias.
 - `CompleteRegistration`, `Lead` y `Schedule` los manda Make por la API de Conversiones. No los pongas también en las páginas: contarían doble.
+- «Preparando tu informe» dura 4,5 segundos (`ESPERA_INFORME_MS`). Mientras, los datos viajan a Make.
 - Si el calendario no carga, sale un botón que lo abre en Cal.com con los datos ya puestos.
 - Si abres las páginas en tu ordenador (`localhost`), no se manda nada a Meta: los eventos y los datos salen en la consola.

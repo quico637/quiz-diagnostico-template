@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Diagnóstico — ¿Cuánto os cuesta esa tarea manual?</title>
+<title>Diagnóstico — Descubre lo que os cuesta esa tarea</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@23.8.0/build/css/intlTelInput.css">
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@23.8.0/build/js/intlTelInputWithUtils.min.js"></script>
@@ -33,15 +33,15 @@ src="https://www.facebook.com/tr?id=TU_PIXEL_ID_AQUI&ev=PageView&noscript=1"
 <style>
 /* ══ COLORES DE TU MARCA — cambia estas líneas (las mismas en las 4 páginas) ══ */
 :root {
-  --accent:#2554D6;           /* color principal: botones, barra, selección */
-  --accent-dark:#1B41AC;      /* el mismo, un poco más oscuro */
-  --accent-rgb:37,84,214;     /* el mismo color principal, en R,G,B */
-  --bg:#F5F6F9;               /* fondo */
+  --accent:#0F6B66;           /* color principal: botones, barra, selección */
+  --accent-dark:#0A4F4B;      /* el mismo, un poco más oscuro */
+  --accent-rgb:15,107,102;     /* el mismo color principal, en R,G,B */
+  --bg:#F7F5F1;               /* fondo */
   --card:#FFFFFF;             /* tarjetas */
-  --text:#171B24;             /* texto */
-  --muted:#565F6E;            /* texto secundario */
-  --line:rgba(23,27,36,0.11); /* bordes */
-  --error:#B3261E;
+  --text:#25231F;             /* texto */
+  --muted:#676158;            /* texto secundario */
+  --line:rgba(15,107,102,0.15); /* bordes */
+  --error:#7A2E3A;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body {
@@ -49,6 +49,7 @@ body {
   min-height:100vh; display:flex; flex-direction:column; align-items:center;
   padding:36px 20px 70px; -webkit-font-smoothing:antialiased;
 }
+body::before { content:''; position:fixed; top:-220px; left:50%; transform:translateX(-50%); width:760px; height:640px; background:radial-gradient(ellipse,rgba(var(--accent-rgb),0.13) 0%,transparent 70%); pointer-events:none; z-index:-1; }
 h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
 .nav { width:100%; max-width:640px; margin-bottom:32px; display:flex; align-items:center; justify-content:space-between; }
 .nav-logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); }
@@ -66,6 +67,7 @@ h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
   border-radius:100px; padding:6px 14px; font-size:12px; font-weight:500; margin-bottom:16px;
 }
 .quiz-title { font-weight:700; font-size:clamp(26px,5vw,38px); line-height:1.15; letter-spacing:-0.02em; margin-bottom:10px; }
+.quiz-eyebrow i { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--accent); margin-right:8px; vertical-align:2px; }
 .quiz-title em { font-style:normal; color:var(--accent); }
 .quiz-subtitle { font-size:14px; color:var(--muted); line-height:1.5; }
 
@@ -81,6 +83,16 @@ h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
 }
 #question-screen { transition:opacity .18s ease; }
 #question-screen.cambiando { opacity:0; }
+.q-illus { height:74px; display:flex; justify-content:center; margin:-4px 0 14px; color:var(--accent); }
+.q-illus svg { height:100%; width:auto; overflow:visible; }
+.q-illus .cae { animation:cae .5s ease both; }
+.q-illus .gira { transform-box:view-box; transform-origin:60px 40px; animation:gira 3s linear infinite; }
+.q-illus .traza { stroke-dasharray:100; stroke-dashoffset:100; animation:traza 1.6s .3s ease forwards; }
+@keyframes cae { from { opacity:0; transform:translateY(-9px); } }
+@keyframes gira { to { transform:rotate(360deg); } }
+@keyframes traza { to { stroke-dashoffset:0; } }
+@media (prefers-reduced-motion:reduce) { .q-illus * { animation:none !important; stroke-dashoffset:0 !important; } }
+.q-num { display:block; font-size:13px; font-weight:500; color:var(--accent); margin-bottom:7px; }
 .q-text { font-weight:700; font-size:clamp(18px,3vw,22px); line-height:1.3; margin-bottom:20px; }
 .options { display:flex; flex-direction:column; gap:9px; }
 .option {
@@ -124,6 +136,18 @@ h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
 .exit-screen .card { text-align:center; }
 .exit-back { background:none; border:none; font-family:inherit; font-size:14px; color:var(--muted); text-decoration:underline; cursor:pointer; margin-top:16px; }
 
+/* PREPARANDO EL INFORME */
+.loading-screen { display:none; }
+.loading-screen .card { text-align:center; padding:38px 28px 34px; }
+.rueda { width:52px; height:52px; border-radius:50%; border:4px solid rgba(var(--accent-rgb),0.15); border-top-color:var(--accent); margin:0 auto 20px; animation:rueda .9s linear infinite; }
+@keyframes rueda { to { transform:rotate(360deg); } }
+.pasos { list-style:none; display:inline-block; text-align:left; margin-top:6px; }
+.pasos li { display:flex; align-items:center; gap:11px; font-size:15px; line-height:1.4; padding:7px 0; color:var(--muted); opacity:.5; transition:opacity .3s, color .3s; }
+.pasos li::before { content:''; width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(var(--accent-rgb),0.35); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; }
+.pasos li.ahora { opacity:1; color:var(--text); }
+.pasos li.hecho { opacity:1; color:var(--text); }
+.pasos li.hecho::before { content:'✓'; background:var(--accent); border-color:var(--accent); }
+
 /* Móvil: la pregunta y todas sus respuestas se ven sin bajar, también dentro de Instagram (375×548) */
 @media (max-width:600px) {
   body { padding:14px 14px 40px; }
@@ -137,9 +161,12 @@ h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
   .quiz-subtitle { font-size:12.5px; }
   .progress-wrap { margin-bottom:12px; }
   .card { padding:18px 16px; }
-  .q-text { font-size:17px; margin-bottom:14px; }
+  .q-illus { display:none; }
+  .q-num { font-size:12px; margin-bottom:4px; }
+  .q-text { font-size:17px; margin-bottom:12px; }
   .options { gap:8px; }
-  .option { padding:12px 13px; font-size:14px; }
+  .option { padding:11px 13px; font-size:14px; }
+  .btn-back { padding-top:10px; }
   body.sin-cabecera .quiz-header { display:none; } /* en el formulario el título ya sobra */
   .email-title { font-size:20px; }
   .email-sub { font-size:13px; margin-bottom:16px; }
@@ -189,9 +216,9 @@ h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
 
 <div class="quiz-wrap">
   <div class="quiz-header">
-    <div class="quiz-eyebrow">Diagnóstico gratuito</div>
-    <h1 class="quiz-title">Calcula lo que os cuesta<br> <em>esa tarea</em> hecha a mano</h1>
-    <p class="quiz-subtitle">5 preguntas · 1 minuto · Ves tu cifra anual al terminar</p>
+    <div class="quiz-eyebrow"><i></i>Diagnóstico para empresas</div>
+    <h1 class="quiz-title">Descubre lo que os cuesta<br> <em>esa tarea</em> hecha a mano</h1>
+    <p class="quiz-subtitle">5 preguntas · 1 minuto · Ves tu cifra al momento</p>
   </div>
 
   <div class="progress-wrap" id="progress-wrap">
@@ -204,17 +231,19 @@ h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
 
   <div id="question-screen">
     <div class="card question-card">
+      <div class="q-illus" id="q-illus" aria-hidden="true"></div>
+      <span class="q-num" id="q-num"></span>
       <h2 class="q-text" id="q-text"></h2>
       <div class="options" id="options-wrap"></div>
       <button type="button" class="btn-back" id="btn-back" onclick="prevQuestion()">← Pregunta anterior</button>
     </div>
   </div>
 
-  <!-- FORMULARIO: una pantalla y tres datos. No añadas campos: cada uno te quita llamadas. -->
+  <!-- FORMULARIO: una pantalla. Obligatorios solo nombre, email y WhatsApp. -->
   <div id="email-screen" class="email-screen">
     <form class="card email-card" id="lead-form" novalidate>
       <h2 class="email-title">¿A dónde quieres que te enviemos el informe?</h2>
-      <p class="email-sub">Tu cálculo está listo. Lo ves ahora y te llega el detalle por email.</p>
+      <p class="email-sub">Tu resultado está listo. Lo ves ahora mismo y te llega el detalle por email.</p>
       <div class="field-wrap">
         <input type="text" class="field" id="user-name" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="name">
         <p class="field-error" id="err-name">Escribe tu nombre para saber a quién va el informe.</p>
@@ -227,17 +256,32 @@ h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
         <input type="tel" class="field" id="user-phone" placeholder="WhatsApp" aria-label="Tu WhatsApp" autocomplete="tel">
         <p class="field-error" id="err-phone">Revisa el número de WhatsApp y el prefijo del país.</p>
       </div>
+      <div class="field-wrap">
+        <input type="text" class="field" id="user-company" placeholder="Empresa (opcional)" aria-label="Empresa, opcional" autocomplete="organization">
+      </div>
       <button type="submit" class="btn-analyze" id="btn-submit">Ver mi informe →</button>
       <p class="email-legal">Usamos tus datos para enviarte el informe, hablar contigo sobre él y medir nuestros anuncios. <a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a></p>
     </form>
   </div>
 
-  <!-- PANTALLA DE SALIDA: solo la ve quien factura por debajo de tu mínimo. No se envía nada al CRM. -->
+  <!-- PREPARANDO EL INFORME: unos segundos antes de la agenda. Mientras, los datos viajan a Make. -->
+  <div id="loading-screen" class="loading-screen" role="status">
+    <div class="card">
+      <div class="rueda"></div>
+      <h2 class="email-title">Preparando tu informe</h2>
+      <ul class="pasos" id="pasos">
+        <li>Sumando lo que hacéis a la semana</li>
+        <li>Pasándolo a horas al año</li>
+        <li>Poniendo precio a esas horas</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE SALIDA: filtro B2B. La ve quien no tiene empresa. No deja datos ni se envía nada. -->
   <div id="exit-screen" class="exit-screen">
     <div class="card">
       <h2 class="email-title">Gracias por tu tiempo</h2>
-      <p class="email-sub">Por el tamaño de tu empresa, hoy lo que hacemos no te compensaría, y preferimos decírtelo ya. Cuando crezcáis, aquí estaremos.</p>
-      <a class="btn-analyze" id="btn-contenido" target="_blank" rel="noopener" style="display:none">Ver contenido gratuito</a>
+      <p class="email-sub">Este diagnóstico es para empresas: les descubre el tiempo que se les va en tareas a mano. Sin una empresa detrás, el resultado no te serviría de nada.</p>
       <button type="button" class="exit-back" onclick="volverDeSalida()">← Me he equivocado, quiero volver</button>
     </div>
   </div>
@@ -248,95 +292,99 @@ h1, h2, .q-text, .nav-name { font-family:'Manrope','Inter',sans-serif; }
    1. CONFIGURACIÓN — cambia esto antes de lanzar
    ══════════════════════════════════════════════════════════════ */
 const WEBHOOK_URL   = '';  // URL del webhook de Make (escenario "QUIZ AUTOMATION"). Vacío = el quiz funciona pero no envía nada.
-const CONTENIDO_URL = '';  // Opcional: tu canal o tu newsletter, para quien sale por facturación. Vacío = no sale el botón.
 
-/* Supuestos para la cifra anual. Como ya no se preguntan, usa valores PRUDENTES:
-   en la página de resultado se dice que es una estimación. */
-const MINUTOS_POR_TAREA = 5;   // minutos que se van en cada pedido, solicitud, albarán…
-const TARIFA_HORA       = 22;  // €/hora que le cuesta a la empresa quien lo hace (sueldo + seguridad social)
+/* Supuestos para la cifra anual, prudentes. En la agenda se dice que es una estimación. */
+const TARIFA_HORA  = 16;    // €/hora que le cuesta a la empresa la persona que lo hace (sueldo y seguridad social)
+const SEMANAS_ANIO = 46;    // semanas de trabajo al año
+const COSTE_MINIMO = 5000;  // por debajo de esto al año, el sistema no se paga: no encaja
 
 /* A partir de esta nota el lead "encaja" y ve la agenda. Es el mismo 40 que usa el
    filtro del escenario de Make: si lo cambias aquí, cámbialo también allí. */
 const CORTE_ENCAJA = 40;
 
 /* ══════════════════════════════════════════════════════════════
-   2. LAS 5 PREGUNTAS — adapta los textos a tu nicho
-   Cada opción lleva:
-     text        lo que lee la persona
-     key         etiqueta corta para el CRM (sin espacios ni acentos)
-     score       0-100, cuánto se parece a tu cliente ideal
-     flag        null | 'orange' (aviso) | 'red' (no pasa del corte)
-     disqualify  true → no encaja, aunque el resto puntúe bien
-     alMes       solo en "volumen": veces al mes, para calcular la cifra anual
-     conFecha    solo en "urgencia": false = "todavía lo estoy mirando"
-     millones    solo en "facturacion": valor numérico para el CRM
-     salida      solo en "facturacion": true → pantalla de salida, sin formulario
-     alto        true en los tramos buenos de "volumen" y "facturacion" (prioridad alta)
-   No cambies los "id" ni el orden: los usan la nota, la cifra anual y los eventos.
+   2. LAS 5 PREGUNTAS — cada miembro escribe las suyas según su nicho
+     score     0-100, cuánto se parece a tu cliente ideal
+     salida    true → sale sin ver el formulario (filtro B2B)
+     semana    veces a la semana        ┐ de aquí sale
+     minutos   minutos cada vez         ┘ la cifra anual
+     conFecha  false = «solo estoy mirando»
+     alto      true en los tramos buenos (prioridad alta)
    ══════════════════════════════════════════════════════════════ */
 const questions = [
   {
-    id:'canal',
-    text:'¿Cómo os llegan hoy los pedidos o solicitudes?',
+    // Dice qué tipo de empresa trae cada anuncio. La última respuesta es el filtro B2B: quien la elige sale sin dejar datos.
+    id:'sector',
+    text:'¿A qué se dedica tu empresa?',
     options:[
-      {text:'Por email y WhatsApp',                 key:'email-whatsapp', score:100, flag:null},
-      {text:'Por teléfono o en persona',            key:'telefono',       score:90,  flag:null},
-      {text:'Unos por la web y otros por otras vías', key:'mixto',        score:75,  flag:null},
-      {text:'Todos entran solos por la web',        key:'web',            score:10,  flag:'orange'},
+      {text:'Comercio o distribución',                 key:'comercio',          score:100, flag:null},
+      {text:'Servicios profesionales',                 key:'servicios',         score:100, flag:null},
+      {text:'Industria o construcción',                key:'industria',            score:90,  flag:null},
+      {text:'Otro sector',                             key:'otra',              score:60,  flag:'orange'},
+      {text:'No tengo empresa',                        key:'sin-empresa',       score:0,   flag:'red', salida:true},
     ]
   },
   {
     id:'volumen',
-    text:'¿Cuántos gestionáis al mes, más o menos?',
+    text:'¿Cuántas veces hacéis esa tarea a la semana?',
     options:[
-      {text:'Más de 500',        key:'mas-500', score:100, alMes:600, alto:true, flag:null},
-      {text:'Entre 150 y 500',   key:'150-500', score:90,  alMes:300, alto:true, flag:null},
-      {text:'Entre 50 y 150',    key:'50-150',  score:65,  alMes:100, flag:null},
-      {text:'Menos de 50',       key:'menos-50', score:10, alMes:30,  flag:'orange'},
+      {text:'Más de 150',       key:'mas-150',  score:100, semana:180, alto:true, flag:null},
+      {text:'Entre 75 y 150',   key:'75-150',   score:90,  semana:110, alto:true, flag:null},
+      {text:'Entre 30 y 75',    key:'30-75',    score:70,  semana:50,  flag:null},
+      {text:'Menos de 30',      key:'menos-30', score:30,  semana:20,  flag:'orange'},
     ]
   },
   {
-    id:'sistema',
-    text:'¿Con qué programa los gestionáis?',
+    id:'tiempo',
+    text:'¿Cuánto tiempo se os va cada vez?',
     options:[
-      {text:'Un ERP o programa de gestión (Sage, Holded, Odoo…)', key:'erp',      score:100, flag:null},
-      {text:'Un CRM o un programa hecho a medida',                key:'crm',      score:90,  flag:null},
-      {text:'Varios programas que no se hablan entre ellos',      key:'varios',   score:90,  flag:null},
-      {text:'Excel, papel o nada',                                key:'excel-nada', score:0, flag:'red', disqualify:true},
+      {text:'Más de 15 minutos',      key:'mas-15',  score:100, minutos:18, flag:null},
+      {text:'Entre 10 y 15 minutos',  key:'10-15',   score:90,  minutos:12, flag:null},
+      {text:'Entre 5 y 10 minutos',   key:'5-10',    score:65,  minutos:7,  flag:null},
+      {text:'Menos de 5 minutos',     key:'menos-5', score:25,  minutos:3,  flag:'orange'},
+    ]
+  },
+  {
+    id:'equipo',
+    text:'¿Cuántas personas trabajáis en la empresa?',
+    options:[
+      {text:'Más de 10',  key:'mas-10', score:100, alto:true, flag:null},
+      {text:'De 4 a 10',  key:'4-10',   score:90,  alto:true, flag:null},
+      {text:'2 o 3',      key:'2-3',    score:65,  flag:null},
+      {text:'Solo yo',    key:'1',      score:25,  flag:'orange'},
     ]
   },
   {
     id:'urgencia',
-    text:'¿Para cuándo necesitáis tenerlo resuelto?',
+    text:'¿Cuándo os vendría bien empezar a recuperar ese tiempo?',
     options:[
-      {text:'Tenemos una fecha concreta',      key:'fecha-concreta', score:100, conFecha:true,  flag:null},
-      {text:'En los próximos 3 meses',         key:'3-meses',        score:90,  conFecha:true,  flag:null},
-      {text:'Este año, sin fecha',             key:'este-ano',       score:60,  conFecha:true,  flag:null},
-      {text:'Todavía lo estoy mirando',        key:'mirando',        score:30,  conFecha:false, flag:'orange'},
-    ]
-  },
-  {
-    // El primer tramo es tu MÍNIMO: quien lo elige sale sin ver el formulario.
-    id:'facturacion',
-    text:'¿Cuánto factura la empresa al año, más o menos?',
-    options:[
-      {text:'Menos de 300.000 €',            key:'menos-300k', score:0,   millones:0.2, flag:'red', salida:true},
-      {text:'Entre 300.000 € y 1 millón',    key:'300k-1m',    score:50,  millones:0.6, flag:null},
-      {text:'Entre 1 y 5 millones',          key:'1m-5m',      score:90,  millones:3,   alto:true, flag:null},
-      {text:'Más de 5 millones',             key:'mas-5m',     score:100, millones:8,   alto:true, flag:null},
+      {text:'Cuanto antes, no damos abasto',  key:'cuanto-antes', score:100, conFecha:true,  flag:null},
+      {text:'En los próximos 3 meses',        key:'3-meses',      score:90,  conFecha:true,  flag:null},
+      {text:'Este año, sin prisa',            key:'este-ano',     score:60,  conFecha:true,  flag:null},
+      {text:'Solo estoy mirando',             key:'mirando',      score:30,  conFecha:false, flag:'orange'},
     ]
   },
 ];
 
+/* Dibujo de cada pregunta (solo se ve en ordenador, para que en el móvil quepa todo) */
+const SVG = d => '<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const DIBUJOS = {
+  sector: SVG('<g class="cae"><path d="M32 34 V66 H88 V34" fill="#fff"/><path d="M27 34 L33 17 H87 L93 34 Z" fill="#fff"/><path d="M27 34 q5.5 8 11 0 q5.5 8 11 0 q5.5 8 11 0 q5.5 8 11 0 q5.5 8 11 0 q5.5 8 11 0"/></g><g class="cae" style="animation-delay:.15s"><path d="M41 66 V49 H55 V66"/><rect x="63" y="48" width="17" height="11" rx="1"/></g>'),
+  volumen: SVG('<g class="cae"><path d="M20 14 H62 a5 5 0 0 1 5 5 V33 a5 5 0 0 1 -5 5 H34 L25 46 V38 H20 a5 5 0 0 1 -5 -5 V19 a5 5 0 0 1 5 -5 Z" fill="#fff"/><path d="M25 23 H56 M25 30 H45"/></g><g class="cae" style="animation-delay:.18s"><path d="M58 34 H100 a5 5 0 0 1 5 5 V53 a5 5 0 0 1 -5 5 H95 V66 L86 58 H58 a5 5 0 0 1 -5 -5 V39 a5 5 0 0 1 5 -5 Z" fill="#fff"/><g fill="currentColor" stroke="none"><circle cx="69" cy="46" r="2.200"/><circle cx="79" cy="46" r="2.200"/><circle cx="89" cy="46" r="2.200"/></g></g>'),
+  tiempo: SVG('<circle cx="60" cy="40" r="27" fill="#fff"/><path d="M60 17 V21 M83 40 H79 M60 63 V59 M37 40 H41"/><path d="M60 40 L70 46" stroke-width="2.400"/><path class="gira" d="M60 40 V22"/><circle cx="60" cy="40" r="2.200" fill="currentColor" stroke="none"/>'),
+  equipo: SVG('<path d="M22 64 H98" opacity=".4"/><g class="cae"><circle cx="38" cy="33" r="6" fill="#fff"/><path d="M26 61 q0 -16 12 -16 q12 0 12 16"/></g><g class="cae" style="animation-delay:.3s"><circle cx="82" cy="33" r="6" fill="#fff"/><path d="M70 61 q0 -16 12 -16 q12 0 12 16"/></g><g class="cae" style="animation-delay:.15s"><path d="M46 61 q0 -20 14 -20 q14 0 14 20 Z" fill="#fff"/><circle cx="60" cy="27" r="7.500" fill="#fff"/><path d="M54 43 L60 51 L66 43"/></g>'),
+  urgencia: SVG('<rect x="32" y="16" width="56" height="50" rx="4" fill="#fff"/><path d="M32 29 H88 M45 11 V20 M75 11 V20"/><g fill="currentColor" stroke="none" opacity=".45"><circle cx="43" cy="39" r="1.800"/><circle cx="54" cy="39" r="1.800"/><circle cx="66" cy="39" r="1.800"/><circle cx="77" cy="39" r="1.800"/><circle cx="43" cy="48" r="1.800"/><circle cx="54" cy="48" r="1.800"/><circle cx="77" cy="48" r="1.800"/><circle cx="43" cy="57" r="1.800"/><circle cx="54" cy="57" r="1.800"/></g><path class="traza" pathLength="100" d="M61 48 L65 52 L72 43" stroke-width="2.600"/>'),
+};
+
 /* Cuánto pesa cada pregunta en la nota final. Suman 100. */
-const PESOS = { canal:15, volumen:30, sistema:15, urgencia:10, facturacion:30 };
+const PESOS = { sector:10, volumen:25, tiempo:25, equipo:30, urgencia:10 };
 
 /* ══════════════════════════════════════════════════════════════
    3. FUNCIONAMIENTO — de aquí para abajo no hace falta tocar nada
    ══════════════════════════════════════════════════════════════ */
 const $ = id => document.getElementById(id);
 const ES_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const ESPERA_WEBHOOK_MS = 2500; // tope de espera a Make antes de pasar a la agenda
+const ESPERA_INFORME_MS = 4500; // lo que dura «Preparando tu informe» antes de la agenda
 
 let currentQ = 0;
 let answers = [];
@@ -405,6 +453,8 @@ function getUTMs() {
 // ── Preguntas ─────────────────────────────────────────────────
 function renderQuestion() {
   const q = questions[currentQ];
+  $('q-illus').innerHTML = DIBUJOS[q.id] || '';
+  $('q-num').textContent = 'Pregunta ' + String(currentQ + 1).padStart(2, '0');
   $('q-text').textContent = q.text;
   $('progress-text').textContent = (currentQ + 1) + ' de ' + questions.length;
   $('progress-fill').style.width = ((currentQ + 1) / questions.length * 100) + '%';
@@ -460,6 +510,7 @@ function mostrarPantalla(id) {
   $('progress-wrap').style.display = id === 'question-screen' ? '' : 'none';
   $('email-screen').style.display = id === 'email-screen' ? 'block' : 'none';
   $('exit-screen').style.display = id === 'exit-screen' ? 'block' : 'none';
+  $('loading-screen').style.display = id === 'loading-screen' ? 'block' : 'none';
   document.body.classList.toggle('sin-cabecera', id !== 'question-screen');
   bloqueado = false;
   window.scrollTo(0, 0);
@@ -471,13 +522,12 @@ function mostrarFormulario() {
 }
 
 function mostrarSalida() {
-  if (CONTENIDO_URL) { $('btn-contenido').href = CONTENIDO_URL; $('btn-contenido').style.display = 'block'; }
   mostrarPantalla('exit-screen');
-  evento('QuizDescartadoFacturacion');
+  evento('QuizDescartado');
 }
 
 function volverDeSalida() {
-  answers.length = questions.length - 1;
+  answers.length = currentQ;
   mostrarPantalla('question-screen');
   renderQuestion();
 }
@@ -494,14 +544,16 @@ function calcular() {
     : Math.round(answers.reduce((s, x) => s + x.a.score * (PESOS[x.q.id] || 10), 0) / pesoTotal);
   if (redFlags >= 2) score = Math.min(score, 20);
   else if (redFlags === 1) score = Math.min(score, CORTE_ENCAJA - 2);
-  const encaja = score >= CORTE_ENCAJA && !hasDisqualifier;
   const conFecha = respuesta('urgencia').conFecha === true;
-  const horasAnio = Math.round((respuesta('volumen').alMes || 0) * 12 * MINUTOS_POR_TAREA / 60);
+  const horasAnio = Math.round((respuesta('volumen').semana || 0) * (respuesta('tiempo').minutos || 0) / 60 * SEMANAS_ANIO);
+  const costeTotal = Math.round(horasAnio * TARIFA_HORA / 100) * 100;
+  if (costeTotal < COSTE_MINIMO) score = Math.min(score, CORTE_ENCAJA - 2);
+  const encaja = score >= CORTE_ENCAJA && !hasDisqualifier;
   return {
     score, encaja, conFecha, hasDisqualifier, redFlags, orangeFlags, horasAnio,
-    costeTotal: Math.round(horasAnio * TARIFA_HORA / 100) * 100,
+    costeTotal,
     nivel: score >= 70 ? 'Alto' : score >= CORTE_ENCAJA ? 'Medio' : 'Bajo',
-    prioridadAlta: encaja && conFecha && !!respuesta('volumen').alto && !!respuesta('facturacion').alto,
+    prioridadAlta: encaja && conFecha && !!respuesta('volumen').alto && !!respuesta('equipo').alto,
   };
 }
 
@@ -521,6 +573,7 @@ function enviarFormulario() {
   const name = $('user-name').value.trim();
   const email = $('user-email').value.trim();
   const phone = leerTelefono();
+  const company = $('user-company').value.trim();
   const fallos = [
     [$('user-name'), 'err-name', !name],
     [$('user-email'), 'err-email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)],
@@ -531,8 +584,7 @@ function enviarFormulario() {
   if (primero) { primero[0].focus(); return; }
 
   enviado = true;
-  $('btn-submit').disabled = true;
-  $('btn-submit').textContent = 'Preparando tu informe…';
+  document.activeElement && document.activeElement.blur(); // cierra el teclado del móvil
   evento('QuizFormularioEnviado');
   // CompleteRegistration, Lead y Schedule NO se disparan aquí: los manda Make por la
   // API de Conversiones. Si también salieran del navegador, contarían doble.
@@ -545,16 +597,15 @@ function enviarFormulario() {
     coste_anual: r.costeTotal,
     horas_anuales: r.horasAnio,
     coste_hora: TARIFA_HORA,
-    canal: texto('canal'),
-    volumen: texto('volumen'),
-    sistema: texto('sistema'),
+    sector: texto('sector'),
+    frecuencia: texto('volumen'),
+    minutos_tarea: texto('tiempo'),
+    tamano: texto('equipo'),
     urgencia: texto('urgencia'),
     con_fecha: r.conFecha,
-    facturacion: texto('facturacion'),
-    facturacion_millones: respuesta('facturacion').millones || 0,
     prioridad: r.prioridadAlta ? 'alta' : 'normal',
     // Campos del quiz anterior: van vacíos para no romper lo que ya tengas conectado
-    company: '', perfil: '', frecuencia: '', minutos_tarea: '', quien: '', dependencia: '', tamano: '',
+    company, perfil: '', quien: '', dependencia: '',
     descartado: r.hasDisqualifier,
     source: utms.utm_source === 'organico' ? 'Diagnóstico - Orgánico' : 'Diagnóstico - ' + utms.utm_source,
     utm_source: utms.utm_source,
@@ -569,7 +620,7 @@ function enviarFormulario() {
     tags: [
       'diagnostico',
       'encaje-' + r.nivel.toLowerCase(),
-      'facturacion-' + respuesta('facturacion').key,
+      'sector-' + respuesta('sector').key,
       'urgencia-' + respuesta('urgencia').key,
       ...(r.conFecha ? [] : ['sin-fecha']),
       ...(r.prioridadAlta ? ['prioridad-alta'] : []),
@@ -580,18 +631,26 @@ function enviarFormulario() {
 
   // Lo que lee /resultado (y /gracias, para el nombre)
   localStorage.setItem('diag_result', JSON.stringify({
-    name, email, phone, company: '', score: r.score, encaja: r.encaja, conFecha: r.conFecha,
+    name, email, phone, company, score: r.score, encaja: r.encaja, conFecha: r.conFecha,
     costeTotal: r.costeTotal, horasAnio: r.horasAnio, hasDisqualifier: r.hasDisqualifier,
     redFlags: r.redFlags, orangeFlags: r.orangeFlags,
     fbp: meta.fbp, fbc: meta.fbc, fbclid: meta.fbclid,
     answers: answers.map(x => ({ id: x.q.id, q: x.q.text, a: x.a.text, score: x.a.score, flag: x.a.flag })),
   }));
 
-  // Pasa a la agenda en cuanto Make responde, o a los 2,5 s si tarda
-  const envio = WEBHOOK_URL
-    ? fetch(WEBHOOK_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) }).catch(() => {})
-    : Promise.resolve();
-  Promise.race([envio, new Promise(ok => setTimeout(ok, ESPERA_WEBHOOK_MS))]).then(() => { location.href = '/resultado'; });
+  if (WEBHOOK_URL) fetch(WEBHOOK_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
+
+  // «Preparando tu informe»: los pasos se van marcando y al terminar pasa a la agenda
+  mostrarPantalla('loading-screen');
+  const pasos = [...$('pasos').children];
+  pasos.forEach((li, i) => {
+    li.className = i ? '' : 'ahora';
+    setTimeout(() => {
+      li.className = 'hecho';
+      if (pasos[i + 1]) pasos[i + 1].className = 'ahora';
+    }, ESPERA_INFORME_MS * (i + 1) / (pasos.length + 0.4));
+  });
+  setTimeout(() => { location.href = '/resultado'; }, ESPERA_INFORME_MS);
 }
 
 // Si vuelve atrás desde la agenda, el botón le lleva otra vez a ella sin enviar los datos dos veces
@@ -599,8 +658,7 @@ let haVuelto = false;
 window.addEventListener('pageshow', e => {
   if (!e.persisted || !enviado) return;
   haVuelto = true;
-  $('btn-submit').disabled = false;
-  $('btn-submit').textContent = 'Ver mi informe →';
+  mostrarPantalla('email-screen');
 });
 
 renderQuestion();
